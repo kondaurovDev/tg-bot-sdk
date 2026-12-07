@@ -1,6 +1,6 @@
 {
   "name": "@tsgram/emulator",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "In-memory Telegram Bot API emulator: test a bot built on any library (tsgram, grammY, Telegraf) without a token, network, or BotFather",
   "keywords": [
     "emulator",
