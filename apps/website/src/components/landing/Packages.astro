@@ -3,35 +3,35 @@ import Section from "./Section.astro"
 
 const packages = [
   {
-    name: "@effect-ak/tg-bot-client",
+    name: "tsgram/client",
     label: "HTTP client",
-    description: "Call any Bot API method with full type safety. Includes all types.",
+    description: "Call any Bot API method with full type safety, without the framework.",
     points: ["execute() for every API method", "Automatic FormData for file uploads", "Typed errors and request timeouts"],
-    install: "npm install @effect-ak/tg-bot-client",
+    install: "npm install tsgram",
     href: "/client/usage/"
   },
   {
-    name: "@effect-ak/tg-bot",
+    name: "tsgram",
     label: "Bot framework",
-    description: "Fluent builder API, long polling, and webhooks. Includes the client and all types.",
+    description: "Fluent builder API, long polling, and webhooks, built on the client and the types.",
     points: ["createBot() builder with guarded handlers", "Long polling with offset management", "Webhook support for serverless"],
-    install: "npm install @effect-ak/tg-bot",
+    install: "npm install tsgram",
     href: "/bot-runner/writing-bots/"
   },
   {
-    name: "@effect-ak/tg-bot-api",
+    name: "tsgram/api",
     label: "Types only",
     description: "Pure TypeScript types for the Bot API and Mini Apps. Zero runtime code.",
     points: ["Full Bot API type coverage", "Telegram.WebApp types for Mini Apps", "Nothing shipped to your bundle"],
-    install: "npm install @effect-ak/tg-bot-api",
+    install: "npm install tsgram",
     href: "/api-types/bot-api/"
   },
   {
-    name: "@effect-ak/tg-bot-emulator",
+    name: "@tsgram/emulator",
     label: "Testing",
     description: "In-memory Bot API emulator. Run your bot in tests without a token or network.",
     points: ["Drop-in client for bot.run()", "Send messages, tap buttons, await replies", "Drafts, reactions, inline mode, media"],
-    install: "npm install -D @effect-ak/tg-bot-emulator",
+    install: "npm install -D @tsgram/emulator",
     href: "/bot-runner/testing-bots/"
   }
 ]
@@ -40,7 +40,7 @@ const packages = [
 <Section
   eyebrow="Packages"
   title="Pick your layer"
-  description="Take just the client, the whole framework, or only the types — each package builds on the one below it. Add the emulator to test any of them."
+  description="One package, three entry points: import the whole framework, just the client, or only the types. Add the emulator to test your bot."
 >
   <div class="package-grid not-content">
     {

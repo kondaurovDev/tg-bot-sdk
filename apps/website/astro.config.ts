@@ -115,7 +115,8 @@ export default defineConfig({
           label: "Getting Started",
           items: [
             { label: "Introduction", slug: "getting-started/introduction" },
-            { label: "Quick Start", slug: "getting-started/quick-start" }
+            { label: "Quick Start", slug: "getting-started/quick-start" },
+            { label: "Migrating to tsgram", slug: "getting-started/migration" }
           ]
         },
         {

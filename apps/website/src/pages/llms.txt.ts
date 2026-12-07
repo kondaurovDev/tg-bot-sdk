@@ -12,9 +12,9 @@ const isGuide = (id: string) => !id.startsWith("api/") && id !== "api" && id !==
 
 const SECTIONS: [prefix: string, title: string][] = [
   ["getting-started/", "Getting started"],
-  ["bot-runner/", "Bot framework (@effect-ak/tg-bot)"],
-  ["client/", "HTTP client (@effect-ak/tg-bot-client)"],
-  ["api-types/", "API types (@effect-ak/tg-bot-api)"],
+  ["bot-runner/", "Bot framework (tsgram)"],
+  ["client/", "HTTP client (tsgram/client)"],
+  ["api-types/", "API types (tsgram/api)"],
   ["", "Other"]
 ]
 
@@ -35,7 +35,7 @@ export const GET: APIRoute = async () => {
   const body = [
     "# Telegram Bot SDK",
     "",
-    "> Type-safe TypeScript SDK for Telegram bots. Three npm packages: `@effect-ak/tg-bot-api` (types generated from the official Bot API docs), `@effect-ak/tg-bot-client` (HTTP client over native fetch, zero deps), `@effect-ak/tg-bot` (bot framework: fluent builder, long polling, webhooks with secret token, inline-keyboard screens as data, `ctx.stream` for streaming replies). Plus `@effect-ak/tg-bot-emulator` (in-memory Bot API emulator for tests: `bot.run({ client: emulator.client })`, no token or network).",
+    "> Type-safe TypeScript SDK for Telegram bots. One npm package, `tsgram`, with three entry points: `tsgram` (bot framework: fluent builder, long polling, webhooks with secret token, inline-keyboard screens as data, `ctx.stream` for streaming replies), `tsgram/client` (HTTP client over native fetch, zero deps), `tsgram/api` (types generated from the official Bot API docs). Plus `@tsgram/emulator` (in-memory Bot API emulator for tests: `bot.run({ client: emulator.client })`, no token or network). Until 2.0 these were `@effect-ak/tg-bot`, `@effect-ak/tg-bot-client`, `@effect-ak/tg-bot-api` and `@effect-ak/tg-bot-emulator`: the API is the same, only the import paths changed.",
     "",
     "Conventions that matter when writing code against these packages:",
     '- Bot API methods are called in snake_case exactly as in the official docs: `client.execute("send_message", { chat_id, text })`.',

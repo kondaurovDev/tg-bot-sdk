@@ -1,16 +1,16 @@
-# @effect-ak/tg-bot-emulator-react
+# @tsgram/emulator-react
 
-A Telegram-like chat for [`@effect-ak/tg-bot-emulator`](../emulator): put your
+A Telegram-like chat for [`@tsgram/emulator`](../emulator): put your
 bot in front of people — in docs, a playground, a Storybook — without a token
 or a network. Rich messages, inline and reply keyboards, the Menu button with the bot's
 commands, photos and documents, streamed drafts, reactions, replies and file
 uploads work as in the Telegram client.
 
 ```tsx
-import { createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
-import { Chat, PhoneFrame, createEmulatorPort } from "@effect-ak/tg-bot-emulator-react"
-import "@effect-ak/tg-bot-emulator-react/styles.css"
+import { createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
+import { Chat, PhoneFrame, createEmulatorPort } from "@tsgram/emulator-react"
+import "@tsgram/emulator-react/styles.css"
 
 const emulator = makeTgBotEmulator()
 await createBot()

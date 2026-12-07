@@ -12,7 +12,7 @@ There are two ways to run a bot: **long polling** (your bot pulls updates from T
 The simplest way to run a bot. No public URL, no SSL certificate — works from your laptop, a VPS, or a container:
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 const instance = await createBot()
   .onMessage(({ text }) => [text(({ payload, ctx }) => ctx.reply(payload.text!))])
@@ -64,7 +64,7 @@ instance.reload({
 For serverless deployments (Cloudflare Workers, Vercel, AWS Lambda, `Bun.serve`), use `.webhook()` instead of `.run()`. It returns a handler that accepts a standard `Request` and returns a `Response`:
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 const handler = createBot()
   .onMessage(({ command }) => [command("/start", ({ ctx }) => ctx.reply("Hello!"))])
@@ -117,7 +117,7 @@ Call it once after deploying (from a script, a protected `/setup` route, or a CI
 Secrets come from `env`, which is only available inside `fetch`, so build the handler there — it is cheap (no connections are opened until an update arrives):
 
 ```typescript
-import { createBot, SECRET_TOKEN_HEADER } from "@effect-ak/tg-bot"
+import { createBot, SECRET_TOKEN_HEADER } from "tsgram"
 
 interface Env {
   BOT_TOKEN: string
@@ -171,7 +171,7 @@ A complete, deployable demo — one Worker hosting several demo bots with an inl
 Some runtimes (Express, AWS Lambda with API Gateway, Vercel's Node functions) hand you a parsed body instead of a `Request`. Verify the header yourself and call `handleUpdate`:
 
 ```typescript
-import { createBot, SECRET_TOKEN_HEADER } from "@effect-ak/tg-bot"
+import { createBot, SECRET_TOKEN_HEADER } from "tsgram"
 
 const bot = createBot()
   .onMessage(({ command }) => [command("/start", ({ ctx }) => ctx.reply("Hello!"))])
@@ -220,7 +220,7 @@ with the `TgBotClient` shape works — a client you built with custom `fetch`,
 `base_url` or timeouts, or the in-memory emulator for tests:
 
 ```typescript
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 const emulator = makeTgBotEmulator()
 

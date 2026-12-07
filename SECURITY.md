@@ -14,7 +14,7 @@ Only the latest release of each package gets security fixes.
 
 ## What is in scope
 
-The published packages: `@effect-ak/tg-bot-api`, `@effect-ak/tg-bot-client`, `@effect-ak/tg-bot` and `@effect-ak/tg-bot-emulator`. For example:
+The published packages: `tsgram` and `@tsgram/emulator`. For example:
 
 - a way past the webhook's secret token check;
 - a bot token ending up in an error, a log line or a thrown message;

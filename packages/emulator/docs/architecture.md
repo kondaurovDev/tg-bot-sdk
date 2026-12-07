@@ -1,8 +1,8 @@
 # How the emulator works
 
-`@effect-ak/tg-bot-emulator` is an in-memory implementation of a useful subset
+`@tsgram/emulator` is an in-memory implementation of a useful subset
 of the Telegram Bot API (types of spec version 10.5). A bot built with
-`@effect-ak/tg-bot` runs against it unchanged — same handlers, same polling
+`tsgram` runs against it unchanged — same handlers, same polling
 loop — because the emulator exposes a `TgBotClient`-compatible client and
 implements `get_updates` with real long-poll semantics. Everything lives in
 one process: no token, no network, works in Node and in the browser (the

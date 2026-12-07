@@ -1,8 +1,8 @@
-# @effect-ak/tg-bot-e2e
+# @tsgram/e2e
 
 Checks the generated Bot API types against the real Telegram API. Private, not published.
 
-The types in `@effect-ak/tg-bot-api` are generated from the Telegram docs. This package calls the real API with a real bot and validates every response against the same spec (`bot-api.json`), so a difference between the docs and what Telegram actually sends fails a run instead of reaching users.
+The types in `tsgram/api` are generated from the Telegram docs. This package calls the real API with a real bot and validates every response against the same spec (`bot-api.json`), so a difference between the docs and what Telegram actually sends fails a run instead of reaching users.
 
 ## What a run reports
 
@@ -21,8 +21,8 @@ A difference that is known and accepted goes into `src/known-drift.ts` with its 
 ## Running it
 
 ```bash
-pnpm --filter @effect-ak/tg-bot-api gen            # writes the spec
-bot_token=... chat_id=... pnpm --filter @effect-ak/tg-bot-e2e e2e
+pnpm --filter tsgram gen                # writes the spec
+bot_token=... chat_id=... pnpm --filter @tsgram/e2e e2e
 ```
 
 - `bot_token`: a bot's token. The run is safe on a bot that is in use: it never touches the webhook (and skips `get_updates` when one is set), what it sets it removes, and the messages it sends it deletes.

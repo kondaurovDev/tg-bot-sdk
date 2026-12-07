@@ -62,7 +62,7 @@ import Cta from "../../components/landing/Cta.astro"
       Create a bot with command handling and text replies — no middleware, no boilerplate.
 
       ```typescript
-      import { createBot } from "@effect-ak/tg-bot"
+      import { createBot } from "tsgram"
 
       createBot()
         .onMessage(({ command, text }) => [
@@ -76,14 +76,14 @@ import Cta from "../../components/landing/Cta.astro"
         .run({ bot_token: "YOUR_BOT_TOKEN" })
       ```
 
-      Install with `npm install @effect-ak/tg-bot` — includes the client and all types.
+      Install with `npm install tsgram` — includes the client and all types.
 
     </TabItem>
     <TabItem label="Client">
       Call any Bot API method directly with full type safety and typed error handling.
 
       ```typescript
-      import { makeTgBotClient } from "@effect-ak/tg-bot-client"
+      import { makeTgBotClient } from "tsgram/client"
 
       const client = makeTgBotClient({
         bot_token: "YOUR_BOT_TOKEN"
@@ -104,14 +104,14 @@ import Cta from "../../components/landing/Cta.astro"
       else console.log("Error:", result.error._tag)
       ```
 
-      Install with `npm install @effect-ak/tg-bot-client` — lightweight client without the bot runner.
+      The same package, its `tsgram/client` entry point — the client without the bot runner.
 
     </TabItem>
     <TabItem label="Mini App">
       Use auto-generated TypeScript types for the `Telegram.WebApp` API in your Mini App.
 
       ```typescript
-      import type { WebApp } from "@effect-ak/tg-bot-api"
+      import type { WebApp } from "tsgram/api"
 
       declare const Telegram: { WebApp: WebApp }
 
@@ -125,7 +125,7 @@ import Cta from "../../components/landing/Cta.astro"
       app.MainButton.show()
       ```
 
-      Install with `npm install @effect-ak/tg-bot-api` — types only, zero runtime code.
+      The same package, its `tsgram/api` entry point — types only, zero runtime code.
 
     </TabItem>
 

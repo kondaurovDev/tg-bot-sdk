@@ -1,12 +1,12 @@
 ---
 title: Introduction
-description: What Telegram Bot SDK is and how its packages work together
+description: What Telegram Bot SDK is and how its entry points work together
 ---
 
 import { LinkCard, CardGrid } from "@astrojs/starlight/components"
 import stats from "../../../data/bot-api-stats.json"
 
-Telegram Bot SDK is a TypeScript toolkit for working with the [Telegram Bot API](https://core.telegram.org/bots/api). It consists of three small packages that can be used independently or together — from raw type definitions to a full bot framework — plus an in-memory emulator for testing bots without a token.
+Telegram Bot SDK is a TypeScript toolkit for working with the [Telegram Bot API](https://core.telegram.org/bots/api). It is one package, `tsgram`, with three entry points that can be used independently or together — from raw type definitions to a full bot framework — plus an in-memory emulator for testing bots without a token.
 
 ## What you can do
 
@@ -45,16 +45,22 @@ Telegram Bot SDK is a TypeScript toolkit for working with the [Telegram Bot API]
 
 ## Packages
 
-| Package                      | npm                                                                                                                         | What it does                                                 |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `@effect-ak/tg-bot-client`   | [![npm](https://img.shields.io/npm/v/@effect-ak/tg-bot-client)](https://www.npmjs.com/package/@effect-ak/tg-bot-client)     | Type-safe client for calling Bot API methods                 |
-| `@effect-ak/tg-bot`          | [![npm](https://img.shields.io/npm/v/@effect-ak/tg-bot)](https://www.npmjs.com/package/@effect-ak/tg-bot)                   | Bot framework with handlers, polling, and webhooks           |
-| `@effect-ak/tg-bot-api`      | [![npm](https://img.shields.io/npm/v/@effect-ak/tg-bot-api)](https://www.npmjs.com/package/@effect-ak/tg-bot-api)           | TypeScript types for the entire Bot API                      |
-| `@effect-ak/tg-bot-emulator` | [![npm](https://img.shields.io/npm/v/@effect-ak/tg-bot-emulator)](https://www.npmjs.com/package/@effect-ak/tg-bot-emulator) | In-memory Bot API emulator for testing bots (dev dependency) |
+| Package            | npm                                                                                                     | What it does                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `tsgram`           | [![npm](https://img.shields.io/npm/v/tsgram)](https://www.npmjs.com/package/tsgram)                     | The bot framework, the HTTP client and the Bot API types     |
+| `@tsgram/emulator` | [![npm](https://img.shields.io/npm/v/@tsgram/emulator)](https://www.npmjs.com/package/@tsgram/emulator) | In-memory Bot API emulator for testing bots (dev dependency) |
 
-Each package builds on the one below it: the bot framework includes the client, and the client includes the types. Install the client on its own for simpler use cases — sending notifications, managing a channel, integrating Telegram into an existing app — and the framework when you're building a full bot.
+`tsgram` has three entry points:
 
-You never have to install more than one of them. `@effect-ak/tg-bot` re-exports the other two under subpaths — `@effect-ak/tg-bot/api` and `@effect-ak/tg-bot/client` — and `@effect-ak/tg-bot-client` re-exports the types as `@effect-ak/tg-bot-client/api`. These are re-exports of the same declarations, not copies, so mixing subpath imports with a direct dependency gives you identical types.
+| Import          | What it does                                       |
+| --------------- | -------------------------------------------------- |
+| `tsgram`        | Bot framework with handlers, polling, and webhooks |
+| `tsgram/client` | Type-safe client for calling Bot API methods       |
+| `tsgram/api`    | TypeScript types for the entire Bot API            |
+
+Each builds on the one below it: the bot framework uses the client, and the client uses the types. Import the client on its own for simpler use cases — sending notifications, managing a channel, integrating Telegram into an existing app — and the framework when you're building a full bot. What you don't import stays out of your bundle.
+
+The entry points share their declarations, so a `Message` imported from `tsgram/api` is the same type the client returns and the framework hands to your handlers.
 
 ## Why this SDK
 

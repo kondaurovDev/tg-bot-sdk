@@ -23,7 +23,7 @@ head:
             "name": "How is this different from other libraries?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Types are auto-generated from official docs (not manually maintained), zero runtime dependencies (native fetch), discriminated union error handling, includes a types-only package, and works in the browser."
+              "text": "Types are auto-generated from official docs (not manually maintained), zero runtime dependencies (native fetch), discriminated union error handling, the types are an entry point of their own with no runtime code, and works in the browser."
             }
           },
           {
@@ -47,7 +47,7 @@ head:
             "name": "Can I use just the types without the client?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. The @effect-ak/tg-bot-api package contains only TypeScript type definitions with zero runtime code."
+              "text": "Yes. The tsgram/api entry point contains only TypeScript type definitions with zero runtime code."
             }
           },
           {
@@ -55,7 +55,7 @@ head:
             "name": "Does this SDK use Effect (the framework)?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Effect is used only in the code generator at build time. The runtime packages have zero Effect dependency."
+              "text": "Effect is used only in the code generator at build time. The published packages have zero Effect dependency."
             }
           },
           {
@@ -84,10 +84,10 @@ head:
           },
           {
             "@type": "Question",
-            "name": "Which package should I install?",
+            "name": "What do I install?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Building a bot: @effect-ak/tg-bot. Just calling API methods: @effect-ak/tg-bot-client. Only need types: @effect-ak/tg-bot-api."
+              "text": "One package, tsgram. Building a bot: import from tsgram. Just calling API methods: tsgram/client. Only need types: tsgram/api."
             }
           }
         ]
@@ -112,7 +112,7 @@ Most existing Telegram Bot libraries for TypeScript either lack native type supp
 | Types source         | Auto-generated from official docs        | Manually maintained    | Manually maintained (typegram) | Community `@types/`   |
 | Runtime dependencies | None (native fetch)                      | Yes                    | Yes                            | Yes                   |
 | Error handling       | Typed error (throwing and safe variants) | try/catch + middleware | try/catch + middleware         | EventEmitter          |
-| Types-only package   | Yes                                      | No                     | No                             | No                    |
+| Types-only import    | Yes (`tsgram/api`)                       | No                     | No                             | No                    |
 | Works in browser     | Yes                                      | Partial                | No                             | No                    |
 | Bot API version lag  | Minimal (re-run codegen)                 | Days to weeks          | Weeks to months                | Months                |
 
@@ -169,15 +169,15 @@ await client.execute("get_me", {}, { timeout: 5_000 })
 
 ## Can I use just the types without the client?
 
-Yes. The `@effect-ak/tg-bot-api` package contains only TypeScript type definitions with zero runtime code. Install it and use the types with any HTTP client you prefer:
+Yes. The `tsgram/api` entry point contains only TypeScript type definitions with zero runtime code. Install `tsgram`, import the types from there and use them with any HTTP client you prefer:
 
-```bash
-npm install @effect-ak/tg-bot-api
+```typescript
+import type { Message, Update } from "tsgram/api"
 ```
 
 ## Does this SDK use Effect (the framework)?
 
-Effect is used only in the code generator at build time. The runtime packages (`@effect-ak/tg-bot-client` and `@effect-ak/tg-bot`) have zero Effect dependency. You do not need to know or use Effect to work with this SDK.
+Effect is used only in the code generator at build time. The published packages (`tsgram` and `@tsgram/emulator`) have zero Effect dependency. You do not need to know or use Effect to work with this SDK.
 
 ## Where can I run this?
 
@@ -219,10 +219,14 @@ createBot()
 
 **Webhooks** are available via the `.webhook()` builder method — it returns a handler that accepts a standard `Request`, ready for serverless platforms. See [Running Bots](/bot-runner/running-bots/#webhooks) for details.
 
-## Which package should I install?
+## What do I install?
 
-- **Building a bot?** → `npm install @effect-ak/tg-bot` (includes the client)
-- **Just calling API methods?** → `npm install @effect-ak/tg-bot-client`
-- **Only need types?** → `npm install @effect-ak/tg-bot-api`
+One package, `npm install tsgram`, with an entry point for each need:
+
+- **Building a bot?** → import from `tsgram`
+- **Just calling API methods?** → import from `tsgram/client`
+- **Only need types?** → import from `tsgram/api`
+
+To test a bot without a token, add `@tsgram/emulator` as a dev dependency.
 
 <StarCta />

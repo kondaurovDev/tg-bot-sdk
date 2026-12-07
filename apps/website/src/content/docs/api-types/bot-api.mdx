@@ -5,12 +5,18 @@ description: TypeScript types for Telegram Bot API
 
 import stats from "../../../data/bot-api-stats.json"
 
-The `@effect-ak/tg-bot-api` package provides complete TypeScript types auto-generated from the [official Telegram Bot API documentation](https://core.telegram.org/bots/api).
+`tsgram/api` provides complete TypeScript types auto-generated from the [official Telegram Bot API documentation](https://core.telegram.org/bots/api).
 
 ## Installation
 
 ```bash
-npm install @effect-ak/tg-bot-api
+npm install tsgram
+```
+
+The types are the package's `tsgram/api` entry point; importing them brings no runtime code:
+
+```typescript
+import type { Message, Update } from "tsgram/api"
 ```
 
 ## What's inside
@@ -20,7 +26,7 @@ npm install @effect-ak/tg-bot-api
 Every object from the [Bot API docs](https://core.telegram.org/bots/api#available-types) has a corresponding TypeScript interface — **{stats.typeCount} types** total: `Message`, `User`, `Chat`, `Update`, `CallbackQuery`, `InlineKeyboardMarkup`, `PhotoSize`, `Document`, and more.
 
 ```typescript
-import type { Message, User, Chat, Update, InlineKeyboardMarkup } from "@effect-ak/tg-bot-api"
+import type { Message, User, Chat, Update, InlineKeyboardMarkup } from "tsgram/api"
 ```
 
 ### Api Interface
@@ -28,7 +34,7 @@ import type { Message, User, Chat, Update, InlineKeyboardMarkup } from "@effect-
 The `Api` interface maps every Bot API method name to a function signature with typed input and return type. This gives you a single place to look up any method — **{stats.methodCount} methods** total.
 
 ```typescript
-import type { Api } from "@effect-ak/tg-bot-api"
+import type { Api } from "tsgram/api"
 
 // Api looks like this:
 interface Api {
@@ -42,7 +48,7 @@ interface Api {
 Each method has a corresponding `*Input` interface with all its parameters:
 
 ```typescript
-import type { SendMessageInput } from "@effect-ak/tg-bot-api"
+import type { SendMessageInput } from "tsgram/api"
 
 // SendMessageInput has all parameters from the official docs
 const input: SendMessageInput = {
@@ -58,7 +64,7 @@ const input: SendMessageInput = {
 Use `Api` with TypeScript generics to build a fully type-safe client. Extract method names, input types, and return types:
 
 ```typescript
-import type { Api } from "@effect-ak/tg-bot-api"
+import type { Api } from "tsgram/api"
 
 type MethodName = keyof Api
 type InputOf<M extends MethodName> = Parameters<Api[M]>[0]

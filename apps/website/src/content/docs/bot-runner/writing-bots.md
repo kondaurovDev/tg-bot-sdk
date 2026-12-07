@@ -14,7 +14,7 @@ All examples work in the browser — [open the Playground](/playground/) to expe
 ## How It Works
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 const bot = createBot().onMessage(({ command, text, fallback }) => [
   // Rule 1: user sent /start → greet them
@@ -108,7 +108,7 @@ Every handler receives a `ctx` object with useful methods:
 Handlers return a `BotResponse` object. You can use `ctx` helpers (shown above) or build responses directly:
 
 ```typescript
-import { BotResponse } from "@effect-ak/tg-bot"
+import { BotResponse } from "tsgram"
 
 // Send a message
 BotResponse.make({ type: "message", text: "Hello!" })

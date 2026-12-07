@@ -10,7 +10,7 @@ The client is a thin, type-safe wrapper over the Bot API: one `execute` method t
 Get a bot token from [@BotFather](https://t.me/BotFather) and create a client:
 
 ```typescript
-import { makeTgBotClient } from "@effect-ak/tg-bot-client"
+import { makeTgBotClient } from "tsgram/client"
 
 const client = makeTgBotClient({
   bot_token: "YOUR_BOT_TOKEN"
@@ -207,7 +207,7 @@ if (result.ok) {
 Every failure is described by a `ClientErrorReason` — a tagged union. `execute` and `getFile` throw it wrapped in a `TgBotClientError`:
 
 ```typescript
-import { TgBotClientError } from "@effect-ak/tg-bot-client"
+import { TgBotClientError } from "tsgram/client"
 
 try {
   const message = await client.execute("send_message", {

@@ -3,14 +3,14 @@ title: Testing Bots
 description: Unit-test your bot with the in-memory Bot API emulator — no token, no network
 ---
 
-The `@effect-ak/tg-bot-emulator` package is an in-memory Telegram Bot API
+The `@tsgram/emulator` package is an in-memory Telegram Bot API
 emulator. Your bot runs against it unchanged — same handlers, same polling
 loop — but every API call stays in memory: no token, no network, no BotFather.
 It works in Node and in the browser (the [playground](/playground/) uses it
 for its virtual chat).
 
 ```bash
-npm install -D @effect-ak/tg-bot-emulator
+npm install -D @tsgram/emulator
 ```
 
 ## Quick Start
@@ -18,8 +18,8 @@ npm install -D @effect-ak/tg-bot-emulator
 Pass the emulator's client to `bot.run()` instead of a token:
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 const emulator = makeTgBotEmulator()
 
@@ -41,8 +41,8 @@ A vitest example covering a command, an inline keyboard, and a callback query:
 
 ```typescript
 import { describe, expect, it } from "vitest"
-import { createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 const makeBot = () =>
   createBot()

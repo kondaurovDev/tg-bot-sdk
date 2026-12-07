@@ -16,7 +16,7 @@ Adding a step to the flow means adding an entry — never a new handler.
 ## Basic usage
 
 ```typescript
-import { createBot, defineScreens } from "@effect-ak/tg-bot"
+import { createBot, defineScreens } from "tsgram"
 
 const screens = defineScreens({
   root: {

@@ -10,25 +10,33 @@ Type-safe TypeScript SDK for building Telegram bots. Types are generated from th
 
 ## 📦 Packages
 
-| Package                                             | What it is                                                                                                                       | Use it when                                                                |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`@effect-ak/tg-bot-api`](./packages/api)           | TypeScript types for the whole Bot API + Mini Apps (`Telegram.WebApp`), regenerated from https://core.telegram.org               | You only need types (own client, Mini App front-end)                       |
-| [`@effect-ak/tg-bot-client`](./packages/client)     | HTTP client: `client.execute("send_message", { … })` for every method, typed errors, automatic file uploads                      | Sending notifications, managing channels, integrating Telegram in an app   |
-| [`@effect-ak/tg-bot`](./packages/bot)               | Bot framework: fluent builder, guarded handlers, long polling **or** webhooks, inline-keyboard screens as data                   | Building a bot — locally, on a VPS, or on Cloudflare Workers / Bun / Deno  |
-| [`@effect-ak/tg-bot-emulator`](./packages/emulator) | In-memory Bot API emulator: a drop-in client for `bot.run()` — send messages, tap buttons, await replies, in Node or the browser | Unit-testing a bot without a token, network, or BotFather (dev dependency) |
+| Package                                   | What it is                                                                                                                       | Use it when                                                                |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`tsgram`](./packages/tsgram)             | The bot framework, the HTTP client and the Bot API types in one package with zero dependencies                                   | Building a bot, calling the Bot API, or typing your own code               |
+| [`@tsgram/emulator`](./packages/emulator) | In-memory Bot API emulator: a drop-in client for `bot.run()` — send messages, tap buttons, await replies, in Node or the browser | Unit-testing a bot without a token, network, or BotFather (dev dependency) |
 
-Dependency chain: `api` ← `client` ← `bot`; the emulator plugs into `bot` as a client. Method names are `snake_case` exactly as in the official docs.
+`tsgram` has three entry points, and an app gets only the ones it imports:
+
+| Import          | What it is                                                                                                         | Use it when                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `tsgram`        | Bot framework: fluent builder, guarded handlers, long polling **or** webhooks, inline-keyboard screens as data     | Building a bot — locally, on a VPS, or on Cloudflare Workers / Bun / Deno |
+| `tsgram/client` | HTTP client: `client.execute("send_message", { … })` for every method, typed errors, automatic file uploads        | Sending notifications, managing channels, integrating Telegram in an app  |
+| `tsgram/api`    | TypeScript types for the whole Bot API + Mini Apps (`Telegram.WebApp`), regenerated from https://core.telegram.org | You only need types (own client, Mini App front-end)                      |
+
+The framework is built on the client, the client on the types; the emulator plugs into the framework as a client. Method names are `snake_case` exactly as in the official docs.
+
+Until 2.0 these were `@effect-ak/tg-bot`, `@effect-ak/tg-bot-client`, `@effect-ak/tg-bot-api` and `@effect-ak/tg-bot-emulator`: the API is the same, [only the imports changed](https://tg-bot-sdk.website/getting-started/migration/).
 
 ## 🚀 Quick Start
 
 ### Bot Framework
 
 ```bash
-npm install @effect-ak/tg-bot
+npm install tsgram
 ```
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 await createBot()
   .command("/start", ({ ctx }) => ctx.reply("Welcome!"))
@@ -38,12 +46,10 @@ await createBot()
 
 ### HTTP Client
 
-```bash
-npm install @effect-ak/tg-bot-client
-```
+The same package, without the framework:
 
 ```typescript
-import { makeTgBotClient } from "@effect-ak/tg-bot-client"
+import { makeTgBotClient } from "tsgram/client"
 
 const client = makeTgBotClient({
   bot_token: "YOUR_BOT_TOKEN"
@@ -58,7 +64,7 @@ await client.execute("send_message", {
 ### Webhook on Cloudflare Workers, inline-keyboard UI as data
 
 ```typescript
-import { createBot, defineScreens } from "@effect-ak/tg-bot"
+import { createBot, defineScreens } from "tsgram"
 
 const screens = defineScreens({
   root: { text: "Main menu", buttons: [[{ label: "Hours", next: "hours" }]] },
@@ -78,12 +84,12 @@ A complete, deployable demo (several bots behind one token, KV state, GitHub Act
 ### Test without a token
 
 ```bash
-npm install -D @effect-ak/tg-bot-emulator
+npm install -D @tsgram/emulator
 ```
 
 ```typescript
-import { createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 const emulator = makeTgBotEmulator()
 
@@ -108,7 +114,7 @@ The same handlers, the same polling loop — every API call stays in memory. The
 - **Polling or Webhooks**: long polling needs no public URL; webhooks verify Telegram's secret token out of the box
 - **Screens**: inline-keyboard navigation declared as data (`defineScreens`) — Back, actions, edit-in-place handled for you
 - **Streaming replies**: `ctx.stream(source)` sends a "Thinking…" placeholder, a live draft per chunk, then the final message — feed it a string or an LLM token stream
-- **Testable**: `@effect-ak/tg-bot-emulator` runs your bot against an in-memory Bot API — no token, no network, works in unit tests and in the browser
+- **Testable**: `@tsgram/emulator` runs your bot against an in-memory Bot API — no token, no network, works in unit tests and in the browser
 
 ## 📚 Documentation
 
@@ -122,7 +128,7 @@ Full documentation and API reference: **[tg-bot-sdk.website](https://tg-bot-sdk.
 
 - **[tg-bot-sdk.website/llms.txt](https://tg-bot-sdk.website/llms.txt)** — index of the docs with the conventions that matter; **[llms-full.txt](https://tg-bot-sdk.website/llms-full.txt)** — all guides in one file
 - **[bot-api.json](https://tg-bot-sdk.website/bot-api.json)** / **[mini-app.json](https://tg-bot-sdk.website/mini-app.json)** — machine-readable Bot API and Mini Apps specs
-- Each package README documents its full API surface; repo conventions for agents are in [`.claude/CLAUDE.md`](./.claude/CLAUDE.md)
+- The package READMEs document the full API surface; repo conventions for agents are in [`.claude/CLAUDE.md`](./.claude/CLAUDE.md)
 
 ## 🎮 Playground
 

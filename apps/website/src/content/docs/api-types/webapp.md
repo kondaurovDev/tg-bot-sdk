@@ -3,12 +3,12 @@ title: Mini App Types
 description: TypeScript types for Telegram Mini Apps (Telegram.WebApp)
 ---
 
-[Telegram Mini Apps](https://core.telegram.org/bots/webapps) run inside Telegram and talk to the client through the global `Telegram.WebApp` object. Telegram documents it only as an HTML page — this package turns that page into TypeScript types using the same [code generation pipeline](/api-types/how-it-works/) as the Bot API types.
+[Telegram Mini Apps](https://core.telegram.org/bots/webapps) run inside Telegram and talk to the client through the global `Telegram.WebApp` object. Telegram documents it only as an HTML page — `tsgram/api` turns that page into TypeScript types using the same [code generation pipeline](/api-types/how-it-works/) as the Bot API types.
 
 ## Installation
 
 ```bash
-npm install @effect-ak/tg-bot-api
+npm install tsgram
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ npm install @effect-ak/tg-bot-api
 Declare the global `Telegram` object once, and get autocomplete for the entire `WebApp` API — buttons, cloud storage, haptics, popups, themes:
 
 ```typescript
-import type { WebApp } from "@effect-ak/tg-bot-api"
+import type { WebApp } from "tsgram/api"
 
 declare const Telegram: { WebApp: WebApp }
 

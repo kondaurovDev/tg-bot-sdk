@@ -1,13 +1,13 @@
-# @effect-ak/tg-bot-emulator
+# @tsgram/emulator
 
 In-memory Telegram Bot API emulator. Test bots built with
-[`@effect-ak/tg-bot`](https://www.npmjs.com/package/@effect-ak/tg-bot) without a
+[`tsgram`](https://www.npmjs.com/package/tsgram) without a
 token, network, or BotFather — the whole Bot API round trip happens in memory,
 in Node or in the browser.
 
 ```ts
-import { createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 const emulator = makeTgBotEmulator()
 

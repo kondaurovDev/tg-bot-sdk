@@ -6,7 +6,7 @@ const { hero } = Astro.locals.starlightRoute.entry.data
 const tagline = hero?.tagline
 
 const botCode = [
-  'import { createBot } from "@effect-ak/tg-bot"',
+  'import { createBot } from "tsgram"',
   "",
   "createBot()",
   "  .onMessage(({ command, text }) => [",
@@ -21,7 +21,7 @@ const botCode = [
 ].join("\n")
 
 const clientCode = [
-  'import { makeTgBotClient } from "@effect-ak/tg-bot-client"',
+  'import { makeTgBotClient } from "tsgram/client"',
   "",
   "const client = makeTgBotClient({",
   '  bot_token: "YOUR_BOT_TOKEN"',
@@ -37,7 +37,7 @@ const clientCode = [
 ].join("\n")
 
 const webappCode = [
-  'import type { WebApp } from "@effect-ak/tg-bot-api"',
+  'import type { WebApp } from "tsgram/api"',
   "",
   "declare const Telegram: { WebApp: WebApp }",
   "",
@@ -52,9 +52,9 @@ const webappCode = [
 ].join("\n")
 
 const heroTabs = [
-  { id: "client", file: "client.ts", install: "npm install @effect-ak/tg-bot-client", code: clientCode },
-  { id: "bot", file: "bot.ts", install: "npm install @effect-ak/tg-bot", code: botCode },
-  { id: "webapp", file: "webapp.ts", install: "npm install @effect-ak/tg-bot-api", code: webappCode }
+  { id: "client", file: "client.ts", install: "npm install tsgram", code: clientCode },
+  { id: "bot", file: "bot.ts", install: "npm install tsgram", code: botCode },
+  { id: "webapp", file: "webapp.ts", install: "npm install tsgram", code: webappCode }
 ]
 
 const defaultInstall = heroTabs[0].install
