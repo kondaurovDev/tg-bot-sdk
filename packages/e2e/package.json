@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc",
     "test": "vitest run",
-    "e2e": "E2E_REQUIRED=true vitest run test/live.test.ts"
+    "e2e": "E2E_REQUIRED=true vitest run test/live/live.test.ts"
   },
   "dependencies": {
     "tsgram": "workspace:^"

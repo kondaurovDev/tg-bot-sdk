@@ -15,9 +15,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { ChatMember } from "tsgram/api"
 import { makeTgBotClient } from "tsgram/client"
 
-import { makeHarness, type Harness } from "../src/harness"
-import { makePng } from "../src/png"
-import { loadBotApiSpec } from "../src/spec"
+import { makeHarness, type Harness } from "../../src/harness/harness"
+import { makePng } from "../../src/harness/png"
+import { loadBotApiSpec } from "../../src/spec/spec"
 
 const bot_token = process.env["bot_token"]
 const rawChatId = process.env["chat_id"]

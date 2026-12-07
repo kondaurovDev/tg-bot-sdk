@@ -13,7 +13,7 @@
  * - A field the docs renamed or replaced and the server still sends for old
  *   clients. The types follow the docs, so it stays out of them on purpose.
  */
-import type { IssueKind } from "./validate"
+import type { IssueKind } from "./issues"
 
 export interface KnownDrift {
   readonly kind: IssueKind

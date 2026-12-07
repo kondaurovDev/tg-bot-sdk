@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { loadBotApiSpec, type BotApiSpec, type SpecType } from "../src/spec"
-import { makeValidator } from "../src/validate"
+import { loadBotApiSpec, type BotApiSpec, type SpecType } from "../../src/spec/spec"
+import { makeValidator } from "../../src/spec/validate"
 
 const string: SpecType = { kind: "primitive", name: "string" }
 const integer: SpecType = { kind: "primitive", name: "integer" }

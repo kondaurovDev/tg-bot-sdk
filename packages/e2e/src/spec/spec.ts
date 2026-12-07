@@ -50,7 +50,7 @@ export const isInterface = (decl: SpecDecl): decl is SpecInterface => "fields" i
 
 /** Where codegen writes the spec (`pnpm --filter tsgram gen`). */
 const specPath = fileURLToPath(
-  new URL("../../../apps/website/public/bot-api.json", import.meta.url)
+  new URL("../../../../apps/website/public/bot-api.json", import.meta.url)
 )
 
 /** The top level of the format; the declarations inside are taken on trust. */

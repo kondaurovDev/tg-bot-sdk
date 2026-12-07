@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest"
 
 import { makeTgBotEmulator } from "@tsgram/emulator"
 
-import { makeHarness } from "../src/harness"
-import { makePng } from "../src/png"
-import { isInterface, loadBotApiSpec, type BotApiSpec } from "../src/spec"
+import { makeHarness } from "../../src/harness/harness"
+import { makePng } from "../../src/harness/png"
+import { isInterface, loadBotApiSpec, type BotApiSpec } from "../../src/spec/spec"
 
 const spec = loadBotApiSpec()
 
