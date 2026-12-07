@@ -3,10 +3,18 @@ title: Quick Start
 description: Build and run your first Telegram bot in under 5 minutes
 ---
 
-import { Steps, Tabs, TabItem, LinkCard, CardGrid, Aside } from "@astrojs/starlight/components"
+import {
+  Code,
+  Steps,
+  Tabs,
+  TabItem,
+  LinkCard,
+  CardGrid,
+  Aside
+} from "@astrojs/starlight/components"
 import StarCta from "../../../components/StarCta.astro"
 
-Build and run your first bot in under 5 minutes. All you need is Node.js 18+ (or Bun / Deno) and a Telegram account.
+Build and run your first bot in under 5 minutes. All you need is Node.js 20+ (or Bun / Deno) and a Telegram account.
 
 :::tip[Try it live]
 Don't want to install anything? [Open the Playground](/playground/) and run a bot right in your browser.
@@ -21,9 +29,15 @@ Don't want to install anything? [Open the Playground](/playground/) and run a bo
 2. **Install the SDK**
 
    <Tabs syncKey="pkg">
-     <TabItem label="npm">```bash npm install tsgram ```</TabItem>
-     <TabItem label="pnpm">```bash pnpm add tsgram ```</TabItem>
-     <TabItem label="bun">```bash bun add tsgram ```</TabItem>
+     <TabItem label="npm">
+       <Code code="npm install tsgram" lang="sh" />
+     </TabItem>
+     <TabItem label="pnpm">
+       <Code code="pnpm add tsgram" lang="sh" />
+     </TabItem>
+     <TabItem label="bun">
+       <Code code="bun add tsgram" lang="sh" />
+     </TabItem>
    </Tabs>
 
 3. **Write the bot**
@@ -102,12 +116,12 @@ import type { Message, Update, WebApp } from "tsgram/api"
 
 <CardGrid>
   <LinkCard
-    title="How to Write Bots"
+    title="Writing Bots"
     description="Handlers, matchers, and responses — the full bot-building guide."
     href="/bot-runner/writing-bots/"
   />
   <LinkCard
-    title="How to Use Client"
+    title="Using the Client"
     description="Send messages, upload files, and handle errors with the client."
     href="/client/usage/"
   />

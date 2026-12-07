@@ -4,52 +4,58 @@ import stats from "../../data/bot-api-stats.json"
 
 const features = [
   {
-    title: "Auto-generated types",
-    description: `${stats.typeCount} types and ${stats.methodCount} methods scraped from the official Telegram docs — regenerated on every Bot API release.`,
-    href: "/api-types/how-it-works/",
-    icon: "M23 4v6h-6 M1 20v-6h6 M3.51 9a9 9 0 0 1 14.85-3.36L23 10 M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+    icon: "M23 4v6h-6 M1 20v-6h6 M3.51 9a9 9 0 0 1 14.85-3.36L23 10 M1 14l4.64 4.36A9 9 0 0 0 20.49 15",
+    title: "Always the current Bot API",
+    description: `${stats.typeCount} types and ${stats.methodCount} methods generated from the official Telegram docs — a new Bot API version is a re-run of the generator.`,
+    href: "/api-types/how-it-works/"
   },
   {
+    icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4",
     title: "End-to-end type safety",
     description: "Every method knows its params and return type. Autocomplete in your editor instead of hopping to the docs.",
-    href: "/api-types/bot-api/",
-    icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4"
+    href: "/api-types/bot-api/"
   },
   {
-    title: "Zero dependencies",
-    description: "Native fetch, no runtime deps. Runs on Node.js, Bun, Deno, and edge runtimes like Cloudflare Workers.",
-    href: "/client/usage/",
-    icon: "M16.5 9.4 7.55 4.24 M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96 12 12.01l8.73-5.05 M12 22.08V12"
-  },
-  {
-    title: "Long polling & webhooks",
-    description: "Develop locally with long polling, deploy to serverless with webhooks — same handlers, no code changes.",
-    href: "/bot-runner/running-bots/",
-    icon: "M13 2 3 14h9l-1 8 10-12h-9l1-8z"
-  },
-  {
-    title: "Typed error handling",
-    description: "Discriminated unions instead of thrown surprises. Match on error tags and let the compiler check every branch.",
-    href: "/client/usage/",
-    icon: "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01"
-  },
-  {
-    title: "Mini Apps support",
-    description: "Typed Telegram.WebApp API for building Mini Apps — buttons, haptics, themes, and more.",
-    href: "/api-types/webapp/",
-    icon: "M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z M12 18h.01"
-  },
-  {
+    icon: "M9 3h6 M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3 M7 15h10",
     title: "Test without a token",
     description: "An in-memory Bot API emulator runs your bot unchanged in unit tests and in the browser playground — no token, no network.",
-    href: "/bot-runner/testing-bots/",
-    icon: "M9 3h6 M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3 M7 15h10"
+    href: "/bot-runner/testing-bots/"
   },
   {
+    icon: "M3 4h8v6H3z M13 4h8v6h-8z M3 14h8v6H3z M13 14h8v6h-8z",
+    title: "Menus as data",
+    description: "Describe inline-keyboard screens as data; the SDK sends them, redraws the message on every tap and adds Back buttons.",
+    href: "/bot-runner/screens/"
+  },
+  {
+    icon: "M4 12h16 M4 6h10 M4 18h13",
     title: "Streaming replies",
     description: "ctx.stream() sends a reply the way AI bots do — a live draft that fills in chunk by chunk, then a final message.",
-    href: "/bot-runner/writing-bots/#streaming-replies",
-    icon: "M4 12h16 M4 6h10 M4 18h13"
+    href: "/bot-runner/writing-bots/#streaming-replies"
+  },
+  {
+    icon: "M13 2 3 14h9l-1 8 10-12h-9l1-8z",
+    title: "Long polling & webhooks",
+    description: "Develop locally with long polling, deploy to serverless with webhooks — same handlers, no code changes.",
+    href: "/bot-runner/running-bots/"
+  },
+  {
+    icon: "M16.5 9.4 7.55 4.24 M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z M3.27 6.96 12 12.01l8.73-5.05 M12 22.08V12",
+    title: "Zero dependencies",
+    description: "Native fetch, no runtime deps. Runs on Node.js, Bun, Deno, and edge runtimes like Cloudflare Workers.",
+    href: "/client/usage/"
+  },
+  {
+    icon: "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01",
+    title: "Typed errors",
+    description: "Errors are tagged unions: execute() throws them, executeSafe() returns them. Match on the tag and the compiler checks every branch.",
+    href: "/client/usage/#errors"
+  },
+  {
+    icon: "M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z M12 18h.01",
+    title: "Mini Apps support",
+    description: "Typed Telegram.WebApp API for building Mini Apps — buttons, haptics, themes, and more.",
+    href: "/api-types/webapp/"
   }
 ]
 ---
@@ -57,7 +63,7 @@ const features = [
 <Section
   eyebrow="Why this SDK"
   title="Everything typed, nothing heavy"
-  description="Small packages that cover the whole Bot API surface — from raw types to a full bot runner, plus an emulator to test it all."
+  description="One package for the whole Bot API — the types, a client and a bot framework — plus an emulator to test your bot."
 >
   <div class="feature-grid not-content">
     {

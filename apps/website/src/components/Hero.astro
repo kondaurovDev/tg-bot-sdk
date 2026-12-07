@@ -1,0 +1,9 @@
+---
+import Default from "@astrojs/starlight/components/Hero.astro"
+import LandingHero from "./landing/Hero.astro"
+
+// Starlight's own 404 page has a hero too: it keeps Starlight's, only the landing gets ours
+const isNotFound = Astro.locals.starlightRoute.entry.id === "404"
+---
+
+{isNotFound ? <Default /> : <LandingHero />}

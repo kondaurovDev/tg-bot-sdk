@@ -1,5 +1,5 @@
 ---
-title: How it works
+title: Code Generator
 description: How the code generator scrapes Telegram's HTML and produces TypeScript types
 ---
 
@@ -30,19 +30,24 @@ core.telegram.org/bots/api          core.telegram.org/bots/webapps
      docs/ (markdown)
 ```
 
-1. **Fetch** — `PageProviderService` downloads HTML from `core.telegram.org` and caches it locally in `input/`.
+1. **Fetch** — `PageProviderService` reads the snapshot of the HTML committed in `input/`; `gen:refresh` downloads the live pages from `core.telegram.org` into it first.
 2. **Parse** — HTML is parsed into a DOM tree using `node-html-parser`. Each entity is located by its `<a class="anchor">` tag.
 3. **Extract** — the extraction pipeline walks the DOM and deterministically converts HTML into typed structures.
 4. **Generate TypeScript** — a string-based emitter produces `.ts` files, formatted with oxfmt.
 5. **Generate Markdown** — extracted data is converted into browsable `.md` files with cross-linked types.
 
-```bash
-# generate everything
-pnpm gen
+The generator lives in [`packages/tsgram/codegen`](https://github.com/kondaurovDev/tg-bot-sdk/tree/main/packages/tsgram/codegen) and reads a committed snapshot of both pages (`packages/tsgram/input/`), so every build generates the same types. From the repository root:
 
-# or individually
-pnpm gen:bot:api
-pnpm gen:webapp:api
+```bash
+# generate everything from the snapshot
+pnpm --filter tsgram gen
+
+# or one module
+pnpm --filter tsgram gen:bot:api
+pnpm --filter tsgram gen:webapp:api
+
+# download the live pages into the snapshot, then generate
+pnpm --filter tsgram gen:refresh
 ```
 
 ## Bot API Extraction

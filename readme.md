@@ -110,7 +110,7 @@ The same handlers, the same polling loop — every API call stays in memory. The
 
 - **Always Up-to-Date**: Types generated from official Telegram API documentation
 - **Fully Type-Safe**: Complete TypeScript support for all API methods and types; errors are tagged unions
-- **Runs Anywhere**: native `fetch`, no dependencies — Node.js 18+, Bun, Deno, Cloudflare Workers, browsers
+- **Runs Anywhere**: native `fetch`, no dependencies — Node.js 20+, Bun, Deno, Cloudflare Workers, browsers
 - **Polling or Webhooks**: long polling needs no public URL; webhooks verify Telegram's secret token out of the box
 - **Screens**: inline-keyboard navigation declared as data (`defineScreens`) — Back, actions, edit-in-place handled for you
 - **Streaming replies**: `ctx.stream(source)` sends a "Thinking…" placeholder, a live draft per chunk, then the final message — feed it a string or an LLM token stream

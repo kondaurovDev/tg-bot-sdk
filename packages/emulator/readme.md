@@ -53,6 +53,13 @@ Inside that private chat — the Bot API surface a typical bot needs:
   `client.getFile`
 - **Chat-level** — `send_chat_action`, `set_message_reaction`,
   `answer_callback_query`, `get_me`, `get_chat`
+- **Inline mode** — `answer_inline_query`: the results land in
+  `emulator.inlineResults`, and `chooseInlineResult` picks one
+- **Widgets** (Bot API 10.4+) — `send_widget`, `send_shared_widget`,
+  `answer_widget_query`, `edit_message_widget_data`, `edit_shared_widget_data`;
+  `emulator.widgetRequest(message_id, data)` sends a request from the widget
+- **Bot profile** — `set_my_commands` / `get_my_commands`, name, description
+  and short description, `set_my_profile_photo`, `get_user_profile_photos`
 - **Bot settings** (Bot API 10.5+) — `set_my_settings`: `get_me` reports what
   it set
 
@@ -80,6 +87,7 @@ emulator.editMessage(id, "fixed")    // → `edited_message` update
 emulator.react(id, "👍")             // → `message_reaction` update (null clears)
 emulator.sendInlineQuery("cats")     // → `inline_query`; bot answers…
 emulator.chooseInlineResult("r1")    // …→ `chosen_inline_result` + chat message
+emulator.widgetRequest(id, "move:4") // → `widget_query`; resolves with the bot's answer
 emulator.pushUpdate({ ... })         // escape hatch: deliver any update
 ```
 

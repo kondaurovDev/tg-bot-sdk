@@ -15,7 +15,7 @@ These examples show only the bot definition. See [Running Bots](/bot-runner/runn
 
 ## Echo Bot
 
-The smallest possible bot — echoes back any text message. [Try in Playground →](/playground/)
+The smallest possible bot — echoes back any text message (the playground's version also reacts with 👍). [Try in Playground →](/playground/?example=echo)
 
 ```typescript
 import { createBot } from "tsgram"
@@ -27,7 +27,7 @@ export default createBot().onMessage(({ text }) => [
 
 ## Command Bot
 
-Handles `/start`, `/help`, and `/echo`. The `/echo` command dumps the raw message as JSON — handy for debugging and for learning what Telegram actually sends you. [Try in Playground →](/playground/)
+Handles `/start`, `/help`, and `/echo`. The `/echo` command dumps the raw message as JSON — handy for debugging and for learning what Telegram actually sends you. [Try in Playground →](/playground/?example=command)
 
 ```typescript
 import { createBot } from "tsgram"
@@ -50,7 +50,7 @@ export default createBot().onMessage(({ command, text }) => [
 
 ## File Bot
 
-Converts any text message into a `.txt` file and sends it back. Shows how to use `ctx.replyWithDocument` — file uploads are just `{ file_content, file_name }`, no streams or form-data boilerplate. [Try in Playground →](/playground/)
+Converts any text message into a `.txt` file and sends it back. Shows how to use `ctx.replyWithDocument` — a file upload is just `{ file_content, file_name }`. [Try in Playground →](/playground/?example=file)
 
 ```typescript
 import { createBot } from "tsgram"
@@ -71,7 +71,7 @@ export default createBot().onMessage(({ command, text }) => [
 
 ## Menu Bot (Inline Keyboard)
 
-The whole UI is one message that gets rewritten in place as the user taps buttons. The navigation is declared as data with [`defineScreens`](/bot-runner/screens/): `next` is type-checked against screen ids, Back buttons, edit-in-place and `answer_callback_query` come for free. This bot runs live in the [Cloudflare Workers demo](https://github.com/kondaurovDev/tg-bot-sdk/tree/main/example).
+The whole UI is one message that gets rewritten in place as the user taps buttons. The navigation is declared as data with [`defineScreens`](/bot-runner/screens/): `next` is type-checked against screen ids, Back buttons, edit-in-place and `answer_callback_query` come for free. This bot runs live in the [Cloudflare Workers demo](https://github.com/kondaurovDev/tg-bot-sdk/tree/main/apps/example). [Try in Playground →](/playground/?example=screens)
 
 ```typescript
 import { createBot, defineScreens } from "tsgram"
@@ -107,5 +107,15 @@ const screens = defineScreens({
 
 export default createBot().use(screens)
 ```
+
+## More in the Playground
+
+Each of these opens with its code in the editor and a chat to try it in:
+
+- [Rich messages](/playground/?example=rich) — `send_rich_message` with blocks
+- [Inline mode](/playground/?example=inline) — answer `@bot` queries with results
+- [Streaming replies](/playground/?example=stream) — `ctx.stream()`, a live draft then the final message
+- [Widget: tic-tac-toe](/playground/?example=widget) — an HTML widget in a message that talks to the bot
+- [Dice casino](/playground/?example=dice) — chat actions, `send_dice` and inline buttons
 
 <StarCta text="More examples live in the repository — and a star helps other developers find the project." />

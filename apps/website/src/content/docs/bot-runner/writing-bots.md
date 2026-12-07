@@ -3,7 +3,7 @@ title: Writing Bots
 description: How to write a Telegram bot — match incoming updates and respond with the right action
 ---
 
-A Telegram bot is simple: Telegram sends your bot **updates** (messages, commands, button clicks, etc.), and you decide what to do with each one. That's it — no middleware chains, no plugins, no framework ceremony.
+Telegram sends your bot **updates** — messages, commands, button taps — and you decide what to do with each one.
 
 You write a list of rules — **handlers** — each with a condition and an action. The bot checks them top to bottom and runs the first match. Think of it as a `switch/case` for incoming updates.
 
@@ -235,7 +235,7 @@ If a handler throws an error, the bot:
 2. Sends an error message to the user
 3. Continues processing other updates (if `on_error: "continue"`)
 
-Up to 10 updates are processed concurrently. If some handlers fail, others continue.
+The updates of one batch (`batch_size`, 10 by default) are handled concurrently. If some handlers fail, the others continue.
 
 ### When Telegram refuses a call
 

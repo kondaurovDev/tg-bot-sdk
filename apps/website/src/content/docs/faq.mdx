@@ -1,6 +1,6 @@
 ---
 title: FAQ
-description: Frequently asked questions about Telegram Bot SDK
+description: Frequently asked questions about tsgram, the TypeScript SDK for Telegram bots
 head:
   - tag: script
     attrs:
@@ -12,18 +12,26 @@ head:
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Why does this project exist?",
+            "name": "What is tsgram?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Most existing Telegram Bot libraries for TypeScript either lack native type support, have confusing type definitions, or come with heavy middleware abstractions. This SDK has auto-generated types, zero runtime dependencies, and typed error handling with both throwing and non-throwing variants."
+              "text": "A TypeScript SDK for Telegram bots in one npm package: Bot API types generated from the official documentation, an HTTP client over native fetch and a bot framework with long polling and webhooks. It has no runtime dependencies. @tsgram/emulator, an in-memory Bot API, tests a bot without a token."
             }
           },
           {
             "@type": "Question",
-            "name": "How is this different from other libraries?",
+            "name": "What do I install?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Types are auto-generated from official docs (not manually maintained), zero runtime dependencies (native fetch), discriminated union error handling, the types are an entry point of their own with no runtime code, and works in the browser."
+              "text": "One package, tsgram. Building a bot: import from tsgram. Just calling API methods: tsgram/client. Only need types: tsgram/api. To test a bot without a token, add @tsgram/emulator as a dev dependency."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "I use the @effect-ak packages. What changed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only the names. Since 2.0, @effect-ak/tg-bot, @effect-ak/tg-bot-client and @effect-ak/tg-bot-api are one package, tsgram, and @effect-ak/tg-bot-emulator is @tsgram/emulator. Every export keeps its name; replace the dependencies and the import paths."
             }
           },
           {
@@ -63,7 +71,7 @@ head:
             "name": "Where can I run this?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Anywhere that supports the native fetch API: Node.js 18+, Deno, Bun, browsers, Cloudflare Workers, AWS Lambda, Vercel, and other serverless platforms."
+              "text": "Anywhere with native fetch: Node.js 20+, Deno, Bun, browsers, Cloudflare Workers, AWS Lambda, Vercel and other serverless platforms."
             }
           },
           {
@@ -81,14 +89,6 @@ head:
               "@type": "Answer",
               "text": "Both are supported. Long polling works out of the box with no server required. Webhooks are available via the .webhook() builder method for serverless deployments."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "What do I install?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "One package, tsgram. Building a bot: import from tsgram. Just calling API methods: tsgram/client. Only need types: tsgram/api."
-            }
           }
         ]
       }
@@ -97,24 +97,29 @@ head:
 import stats from "../../data/bot-api-stats.json"
 import StarCta from "../../components/StarCta.astro"
 
-## Why does this project exist?
+## What is tsgram?
 
-Most existing Telegram Bot libraries for TypeScript either lack native type support, have confusing type definitions, or come with heavy middleware abstractions. This SDK takes a different approach:
+A TypeScript SDK for Telegram bots in one npm package:
 
-- **Types are auto-generated** from the official Telegram documentation — they never go stale
-- **Zero runtime dependencies** — uses native `fetch`, nothing else
-- **The client never throws** — every API call returns a typed result you can pattern-match on
+- **Bot API types** generated from the official Telegram documentation, so a new Bot API version means re-running the generator
+- **An HTTP client** over native `fetch`: one `execute` for every method, typed errors, file uploads
+- **A bot framework**: handlers, long polling, webhooks with a secret token, inline-keyboard screens, streaming replies
 
-## How is this different from other libraries?
+It has no runtime dependencies. [`@tsgram/emulator`](/bot-runner/testing-bots/), an in-memory Bot API, runs your bot in tests without a token.
 
-| Feature              | Telegram Bot SDK                         | grammY                 | Telegraf                       | node-telegram-bot-api |
-| -------------------- | ---------------------------------------- | ---------------------- | ------------------------------ | --------------------- |
-| Types source         | Auto-generated from official docs        | Manually maintained    | Manually maintained (typegram) | Community `@types/`   |
-| Runtime dependencies | None (native fetch)                      | Yes                    | Yes                            | Yes                   |
-| Error handling       | Typed error (throwing and safe variants) | try/catch + middleware | try/catch + middleware         | EventEmitter          |
-| Types-only import    | Yes (`tsgram/api`)                       | No                     | No                             | No                    |
-| Works in browser     | Yes                                      | Partial                | No                             | No                    |
-| Bot API version lag  | Minimal (re-run codegen)                 | Days to weeks          | Weeks to months                | Months                |
+## What do I install?
+
+One package, `npm install tsgram`, with an entry point for each need:
+
+- **Building a bot?** → import from `tsgram`
+- **Just calling API methods?** → import from `tsgram/client`
+- **Only need types?** → import from `tsgram/api`
+
+To test a bot without a token, add `@tsgram/emulator` as a dev dependency.
+
+## I use the @effect-ak packages. What changed?
+
+Only the names. Since 2.0, `@effect-ak/tg-bot`, `@effect-ak/tg-bot-client` and `@effect-ak/tg-bot-api` are one package, `tsgram`, and `@effect-ak/tg-bot-emulator` is `@tsgram/emulator`. Every export keeps its name: replace the dependencies and the import paths — the [migration guide](/getting-started/migration/) has the table.
 
 ## How are types kept up-to-date?
 
@@ -181,9 +186,9 @@ Effect is used only in the code generator at build time. The published packages 
 
 ## Where can I run this?
 
-Anywhere that supports the native `fetch` API:
+Anywhere with native `fetch`:
 
-- Node.js 18+
+- Node.js 20+
 - Deno
 - Bun
 - Browsers
@@ -218,15 +223,5 @@ createBot()
 ```
 
 **Webhooks** are available via the `.webhook()` builder method — it returns a handler that accepts a standard `Request`, ready for serverless platforms. See [Running Bots](/bot-runner/running-bots/#webhooks) for details.
-
-## What do I install?
-
-One package, `npm install tsgram`, with an entry point for each need:
-
-- **Building a bot?** → import from `tsgram`
-- **Just calling API methods?** → import from `tsgram/client`
-- **Only need types?** → import from `tsgram/api`
-
-To test a bot without a token, add `@tsgram/emulator` as a dev dependency.
 
 <StarCta />

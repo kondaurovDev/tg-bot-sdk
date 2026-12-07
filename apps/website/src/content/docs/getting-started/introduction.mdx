@@ -66,7 +66,7 @@ The entry points share their declarations, so a `Message` imported from `tsgram/
 
 - **Always up to date** — types are generated from the official Telegram API documentation, not maintained by hand. New Bot API release → re-run the generator → new types.
 - **Fully type-safe** — every method knows its parameters and return type, every error is a tagged union you can pattern-match on.
-- **Zero runtime dependencies** — native `fetch` and nothing else. Runs on Node.js 18+, Bun, Deno, browsers, and edge runtimes.
+- **Zero runtime dependencies** — native `fetch` and nothing else. Runs on Node.js 20+, Bun, Deno, browsers, and edge runtimes.
 - **No webhooks required** — long polling works from any machine without a public URL. Webhooks are there when you need them for serverless.
 - **Testable without a token** — `bot.run({ client: emulator.client })` runs the same handlers against an in-memory Bot API. Unit-test the whole conversation, or try it in the [playground](/playground/) right in the browser.
 

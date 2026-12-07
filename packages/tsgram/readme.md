@@ -13,7 +13,7 @@ Telegram bots in TypeScript, in one package with zero runtime dependencies:
 | `tsgram/client` | HTTP client: one typed `execute` for every Bot API method, automatic file uploads, typed errors              |
 | `tsgram/api`    | Types for the whole Bot API and Mini Apps (`Telegram.WebApp`), generated from the official docs              |
 
-Everything is a thin layer over native `fetch` — Node.js 18+, Bun, Deno, Cloudflare Workers, browsers.
+Everything is a thin layer over native `fetch` — Node.js 20+, Bun, Deno, Cloudflare Workers, browsers.
 
 ## Installation
 

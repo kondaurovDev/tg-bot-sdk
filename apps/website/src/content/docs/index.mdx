@@ -1,9 +1,9 @@
 ---
 title: Telegram Bot API for TypeScript
-description: Type-safe TypeScript SDK for building Telegram bots. HTTP client, bot runner with long polling and webhooks, and full Bot API type coverage.
+description: tsgram — a type-safe TypeScript SDK for Telegram bots. Types generated from the official Bot API docs, an HTTP client, a bot framework with long polling and webhooks, and an emulator for tests.
 template: splash
 hero:
-  tagline: Type-safe SDK for building Telegram bots — auto-generated types, lightweight client, zero runtime dependencies.
+  tagline: tsgram is a type-safe SDK for Telegram bots — types generated from the official docs, a client and a bot framework in one package with zero runtime dependencies.
 head:
   - tag: script
     attrs:
@@ -59,7 +59,7 @@ import Cta from "../../components/landing/Cta.astro"
 >
   <Tabs>
     <TabItem label="Bot">
-      Create a bot with command handling and text replies — no middleware, no boilerplate.
+      A command and a text handler — the whole bot, ready to run.
 
       ```typescript
       import { createBot } from "tsgram"
@@ -104,7 +104,7 @@ import Cta from "../../components/landing/Cta.astro"
       else console.log("Error:", result.error._tag)
       ```
 
-      The same package, its `tsgram/client` entry point — the client without the bot runner.
+      Import from `tsgram/client` to get the client without the framework.
 
     </TabItem>
     <TabItem label="Mini App">
@@ -125,7 +125,7 @@ import Cta from "../../components/landing/Cta.astro"
       app.MainButton.show()
       ```
 
-      The same package, its `tsgram/api` entry point — types only, zero runtime code.
+      Import from `tsgram/api`: types only, no runtime code.
 
     </TabItem>
 

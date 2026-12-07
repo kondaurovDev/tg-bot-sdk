@@ -38,4 +38,4 @@ app.CloudStorage.setItem("key1", "some data", (error) => {
 })
 ```
 
-For details on how Mini App types are extracted from the HTML documentation, see [How it works → Mini App Extraction](/api-types/how-it-works/#mini-app-extraction).
+For details on how Mini App types are extracted from the HTML documentation, see [Code Generator → Mini App Extraction](/api-types/how-it-works/#mini-app-extraction).

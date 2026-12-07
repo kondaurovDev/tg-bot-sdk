@@ -35,7 +35,7 @@ const instance = await createBot()
 
 </Steps>
 
-Up to 10 updates are processed concurrently. If one handler fails, the others keep running.
+The updates of one batch (`batch_size`, 10 by default) are handled concurrently. If one handler fails, the others keep running.
 
 ### Stopping the Bot
 
@@ -166,19 +166,59 @@ curl -H "X-Telegram-Bot-Api-Secret-Token: $WEBHOOK_SECRET" https://<worker>.work
 
 A complete, deployable demo — one Worker hosting several demo bots with an inline menu to switch between them, state in KV — lives in [`apps/example`](https://github.com/kondaurovDev/tg-bot-sdk/tree/main/apps/example). Its README walks through `wrangler login` → secrets → `deploy` → `/setup`.
 
-### Platforms Without a `Request` Object
+### Your Own Router
 
-Some runtimes (Express, AWS Lambda with API Gateway, Vercel's Node functions) hand you a parsed body instead of a `Request`. Verify the header yourself and call `handleUpdate`:
+When one endpoint serves several bots, or you decide per update which handler runs, read the request with `parseWebhookRequest`. It does what `.webhook()` does before your handlers: compares the secret token in constant time and checks that the body is an `Update`. Refuse to start without a secret — without it nothing tells Telegram apart from a forger:
 
 ```typescript
+import { createBot, parseWebhookRequest } from "tsgram"
+
+const support = createBot()
+  .command("/start", ({ ctx }) => ctx.reply("Support here"))
+  .webhook({ bot_token: env.SUPPORT_TOKEN, secret_token: env.WEBHOOK_SECRET })
+
+const sales = createBot()
+  .command("/start", ({ ctx }) => ctx.reply("Sales here"))
+  .webhook({ bot_token: env.SALES_TOKEN, secret_token: env.WEBHOOK_SECRET })
+
+const bots = new Map([
+  ["/support", support],
+  ["/sales", sales]
+])
+
+export const route = async (request: Request): Promise<Response> => {
+  if (!env.WEBHOOK_SECRET) return new Response("WEBHOOK_SECRET is not set", { status: 500 })
+
+  const bot = bots.get(new URL(request.url).pathname)
+  if (!bot) return new Response("not found", { status: 404 })
+
+  const parsed = await parseWebhookRequest(request, env.WEBHOOK_SECRET)
+  if (!parsed.ok) return new Response(parsed.reason, { status: parsed.status })
+
+  await bot.handleUpdate(parsed.update)
+  return new Response("ok")
+}
+```
+
+The [demo Worker](https://github.com/kondaurovDev/tg-bot-sdk/blob/main/apps/example/src/worker.ts) routes this way between its bots.
+
+### Platforms Without a `Request` Object
+
+Some runtimes (Express, AWS Lambda with API Gateway, Vercel's Node functions) hand you a parsed body instead of a `Request`. There you verify the header yourself — compare it in constant time, as below with `crypto.timingSafeEqual` — and call `handleUpdate`:
+
+```typescript
+import { timingSafeEqual } from "node:crypto"
 import { createBot, SECRET_TOKEN_HEADER } from "tsgram"
+
+const secret = Buffer.from(process.env.WEBHOOK_SECRET!)
 
 const bot = createBot()
   .onMessage(({ command }) => [command("/start", ({ ctx }) => ctx.reply("Hello!"))])
   .webhook({ bot_token: process.env.BOT_TOKEN!, secret_token: process.env.WEBHOOK_SECRET! })
 
 app.post("/webhook", async (req, res) => {
-  if (req.get(SECRET_TOKEN_HEADER) !== process.env.WEBHOOK_SECRET) {
+  const header = Buffer.from(req.get(SECRET_TOKEN_HEADER) ?? "")
+  if (header.length !== secret.length || !timingSafeEqual(header, secret)) {
     return res.status(403).send("forbidden")
   }
   await bot.handleUpdate(req.body)
@@ -237,11 +277,11 @@ for the full emulator API.
 
 ## Polling vs Webhooks
 
-|          | Long Polling                    | Webhooks                      |
-| -------- | ------------------------------- | ----------------------------- |
-| Setup    | No public URL needed            | Requires HTTPS endpoint       |
-| Hosting  | Any machine, VPS, local dev     | Serverless / always-on server |
-| Latency  | ~1s polling interval            | Instant push from Telegram    |
-| Best for | Development, simple deployments | Production, serverless        |
+|          | Long Polling                                | Webhooks                      |
+| -------- | ------------------------------------------- | ----------------------------- |
+| Setup    | No public URL needed                        | Requires HTTPS endpoint       |
+| Hosting  | Any machine, VPS, local dev                 | Serverless / always-on server |
+| Latency  | Near-instant: the request waits for updates | Instant push from Telegram    |
+| Best for | Development, simple deployments             | Production, serverless        |
 
 A common path: develop with long polling, deploy to serverless with webhooks — your handlers don't change.

@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
     "- Webhook handlers should always be created with `secret_token`; the handler returns 403 when the `X-Telegram-Bot-Api-Secret-Token` header does not match.",
     "- To test a bot, pass `{ client: emulator.client }` to `run()` instead of `bot_token`, then drive it with `emulator.sendMessage(...)`, `emulator.tapButton(...)` and `await emulator.nextBotMessage()`.",
     "",
-    "Source: https://github.com/kondaurovDev/tg-bot-sdk — repo conventions for agents are in `.claude/CLAUDE.md`; a runnable Cloudflare Workers demo is in `example/`.",
+    "Source: https://github.com/kondaurovDev/tg-bot-sdk — repo conventions for agents are in `.claude/CLAUDE.md`; a runnable Cloudflare Workers demo is in `apps/example/`.",
     "",
     ...[...sections.entries()]
       .filter(([, lines]) => lines.length > 0)

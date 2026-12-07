@@ -7,7 +7,7 @@ const packages = [
     label: "HTTP client",
     description: "Call any Bot API method with full type safety, without the framework.",
     points: ["execute() for every API method", "Automatic FormData for file uploads", "Typed errors and request timeouts"],
-    install: "npm install tsgram",
+    snippet: 'import { makeTgBotClient } from "tsgram/client"',
     href: "/client/usage/"
   },
   {
@@ -15,7 +15,7 @@ const packages = [
     label: "Bot framework",
     description: "Fluent builder API, long polling, and webhooks, built on the client and the types.",
     points: ["createBot() builder with guarded handlers", "Long polling with offset management", "Webhook support for serverless"],
-    install: "npm install tsgram",
+    snippet: 'import { createBot } from "tsgram"',
     href: "/bot-runner/writing-bots/"
   },
   {
@@ -23,7 +23,7 @@ const packages = [
     label: "Types only",
     description: "Pure TypeScript types for the Bot API and Mini Apps. Zero runtime code.",
     points: ["Full Bot API type coverage", "Telegram.WebApp types for Mini Apps", "Nothing shipped to your bundle"],
-    install: "npm install tsgram",
+    snippet: 'import type { Message } from "tsgram/api"',
     href: "/api-types/bot-api/"
   },
   {
@@ -31,7 +31,7 @@ const packages = [
     label: "Testing",
     description: "In-memory Bot API emulator. Run your bot in tests without a token or network.",
     points: ["Drop-in client for bot.run()", "Send messages, tap buttons, await replies", "Drafts, reactions, inline mode, media"],
-    install: "npm install -D @tsgram/emulator",
+    snippet: "npm install -D @tsgram/emulator",
     href: "/bot-runner/testing-bots/"
   }
 ]
@@ -40,7 +40,7 @@ const packages = [
 <Section
   eyebrow="Packages"
   title="Pick your layer"
-  description="One package, three entry points: import the whole framework, just the client, or only the types. Add the emulator to test your bot."
+  description="Install tsgram once, then import the layer you need: the framework, just the client, or only the types. The emulator is a separate dev dependency."
 >
   <div class="package-grid not-content">
     {
@@ -62,8 +62,8 @@ const packages = [
             ))}
           </ul>
           <div class="package-install">
-            <code>{pkg.install}</code>
-            <button type="button" class="copy-btn" data-copy-btn data-copy-text={pkg.install} aria-label={`Copy install command for ${pkg.name}`}>
+            <code>{pkg.snippet}</code>
+            <button type="button" class="copy-btn" data-copy-btn data-copy-text={pkg.snippet} aria-label={`Copy: ${pkg.snippet}`}>
               <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -94,13 +94,7 @@ const packages = [
 
   @media (min-width: 40rem) {
     .package-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 62rem) {
-    .package-grid {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -184,6 +178,7 @@ const packages = [
   }
 
   .package-install code {
+    min-width: 0;
     font-size: var(--sl-text-xs);
     color: var(--sl-color-text);
     background: none;

@@ -37,13 +37,13 @@ export default defineConfig({
       ],
       customCss: ["./src/styles/custom.css"],
       editLink: {
-        baseUrl: "https://github.com/kondaurovDev/tg-bot-sdk/edit/main/docs/"
+        baseUrl: "https://github.com/kondaurovDev/tg-bot-sdk/edit/main/apps/website/"
       },
       lastUpdated: true,
       components: {
         SocialIcons: "./src/components/SocialIcons.astro",
         PageTitle: "./src/components/PageTitle.astro",
-        Hero: "./src/components/landing/Hero.astro"
+        Hero: "./src/components/Hero.astro"
       },
       head: [
         {
@@ -120,31 +120,34 @@ export default defineConfig({
           ]
         },
         {
-          label: "Guides",
+          label: "Building Bots",
           items: [
-            { label: "How to Use Client", slug: "client/usage" },
-            { label: "How to Write Bots", slug: "bot-runner/writing-bots" },
-            { label: "How to Run Bots", slug: "bot-runner/running-bots" },
-            { label: "Screens: Inline-Keyboard UI", slug: "bot-runner/screens" },
+            { label: "Writing Bots", slug: "bot-runner/writing-bots" },
+            { label: "Screens", slug: "bot-runner/screens" },
+            { label: "Running Bots", slug: "bot-runner/running-bots" },
             { label: "Testing Bots", slug: "bot-runner/testing-bots" },
             { label: "Examples", slug: "bot-runner/examples" }
           ]
         },
         {
-          label: "Resources",
+          label: "Client and Types",
           items: [
-            {
-              label: "API Reference",
-              items: [
-                { label: "Methods", slug: "api" },
-                { label: "Types", slug: "api/types" }
-              ]
-            },
+            { label: "Using the Client", slug: "client/usage" },
             { label: "Bot API Types", slug: "api-types/bot-api" },
-            { label: "Mini App Types", slug: "api-types/webapp" },
-            { label: "Code Generator", slug: "api-types/how-it-works" },
+            { label: "Mini App Types", slug: "api-types/webapp" }
+          ]
+        },
+        {
+          label: "Reference",
+          items: [
+            { label: "Methods", slug: "api" },
+            { label: "Types", slug: "api/types" },
             { label: "FAQ", slug: "faq" }
           ]
+        },
+        {
+          label: "Under the Hood",
+          items: [{ label: "Code Generator", slug: "api-types/how-it-works" }]
         }
       ]
     })

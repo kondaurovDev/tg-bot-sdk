@@ -86,15 +86,25 @@ describe("color bot", () => {
 
 ## Acting as the User
 
-```typescript
-emulator.sendMessage("/help")   // delivers a `message` update; "/..." gets a bot_command entity
-emulator.tapButton("color:red") // taps an inline button → `callback_query` update
-emulator.pushUpdate({ ... })    // escape hatch: deliver any update object
-```
+Every action delivers the update real Telegram would send:
+
+| Action                                    | Update                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| `sendMessage("/help")`                    | `message`; text starting with `/` gets a `bot_command` entity    |
+| `sendPhoto(bytes)`, `sendDocument(bytes)` | `message` with the file; its bytes round-trip through `get_file` |
+| `editMessage(message_id, text)`           | `edited_message`, for one of the user's own messages             |
+| `deleteMessage(message_id)`               | none — Telegram sends no update for a deletion either            |
+| `tapButton("color:red")`                  | `callback_query` from an inline keyboard button                  |
+| `react(message_id, "👍")`                 | `message_reaction` (`null` clears the reaction)                  |
+| `sendInlineQuery("cats")`                 | `inline_query`, as when the user types `@bot cats`               |
+| `chooseInlineResult(result_id)`           | `chosen_inline_result`, and the result's text is posted          |
+| `widgetRequest(message_id, data)`         | `widget_query`; resolves with the bot's `answer_widget_query`    |
+| `pushUpdate({ ... })`                     | any update object — the escape hatch                             |
 
 `tapButton` finds the latest message whose inline keyboard has a button with
 that `callback_data` (pass `{ message_id }` to target a specific message) and
-throws if none exists — so a broken keyboard fails the test early.
+throws if none exists — so a broken keyboard fails the test early. `reset()`
+clears the chat between tests.
 
 ## Observing the Chat
 
@@ -104,9 +114,13 @@ await emulator.nextBotMessage() // resolves with the bot's next message
 await emulator.nextEvent((e) => e.type === "callback_answered")
 
 const unsubscribe = emulator.subscribe((event) => {
-  // "message" | "message_edited" | "message_deleted" | "callback_answered"
+  // "message" | "message_edited" | "message_deleted" | "callback_answered" | …
 })
 ```
+
+Besides `messages`, the emulator keeps what the bot set: `replyKeyboard` (the
+reply keyboard until the bot removes it), `inlineResults` (the last
+`answer_inline_query`), `draft` and `reactions` (below).
 
 `nextBotMessage` and `nextEvent` reject after 5 seconds by default
 (`{ timeout }` overrides it), so a bot that never answers fails the test
@@ -127,6 +141,9 @@ needs:
 | Rich messages    | `send_rich_message`, `send_rich_message_draft` (Bot API 10.1+): `blocks` pass through, `html` converts to blocks; `edit_message_text` accepts `rich_message` |
 | Media            | `send_photo/document/video/audio/voice/animation/sticker/dice/location/contact`; uploaded `file_content` round-trips through `get_file` / `client.getFile`   |
 | Chat-level       | `send_chat_action`, `set_message_reaction`, `answer_callback_query`, `get_me`, `get_chat`                                                                    |
+| Inline mode      | `answer_inline_query`: the results land in `inlineResults`, and `chooseInlineResult` picks one                                                               |
+| Widgets          | `send_widget`, `send_shared_widget`, `answer_widget_query`, `edit_message_widget_data`, `edit_shared_widget_data` (Bot API 10.4+)                            |
+| Bot profile      | `set_my_commands` / `get_my_commands`, name, description and short description, `set_my_profile_photo`, `get_user_profile_photos`                            |
 | Bot settings     | `set_my_settings` (Bot API 10.5+): `get_me` reports what it set                                                                                              |
 
 Text with `parse_mode: "HTML"` is parsed the way the real API does it: tags
@@ -145,7 +162,8 @@ emulator.reactions // { [message_id]: ["👍"] }
 
 await emulator.nextEvent((e) => e.type === "draft_cleared")
 emulator.subscribe((event) => {
-  // + "draft" | "draft_cleared" | "chat_action" | "reactions"
+  // + "draft" | "draft_cleared" | "chat_action" | "reactions" | "reply_keyboard"
+  //   | "inline_results" | "commands_changed" | "widget_answered" | "widget_data_changed"
 })
 ```
 

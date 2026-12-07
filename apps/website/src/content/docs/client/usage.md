@@ -1,5 +1,5 @@
 ---
-title: How to Use Client
+title: Using the Client
 description: Create a client, send messages, upload files, and handle errors
 ---
 
@@ -109,9 +109,11 @@ console.log("Sent message:", result.data.message_id)
 const result = await client.execute("send_message", {
   chat_id: "123456789",
   text: "*Bold* _italic_ `code`",
-  parse_mode: "Markdown"
+  parse_mode: "MarkdownV2"
 })
 ```
+
+In `MarkdownV2` the characters `_ * [ ] ( ) ~ > # + - = | { } . !` outside of formatting must be escaped with `\`. `parse_mode: "HTML"` (`<b>`, `<i>`, `<code>`) needs escaping only for `<`, `>` and `&`.
 
 #### Message with Inline Keyboard
 
@@ -250,6 +252,9 @@ if (!result.ok) {
     case "NotJsonResponse":
       console.error("Invalid JSON response:", result.error.response)
       break
+    case "BotHandlerError":
+      console.error("Handler failed:", result.error.cause)
+      break
   }
   return
 }
@@ -268,3 +273,4 @@ console.log(result.data.message_id)
 | `ClientInternalError` | Internal error (network failure, etc.)                 |
 | `UnableToGetFile`     | File download failed                                   |
 | `NotJsonResponse`     | Response was not valid JSON                            |
+| `BotHandlerError`     | A bot handler threw (reported by the framework only)   |

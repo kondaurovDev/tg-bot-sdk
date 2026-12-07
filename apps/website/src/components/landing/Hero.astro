@@ -13,8 +13,8 @@ const botCode = [
   '    command("/start", ({ ctx }) =>',
   '      ctx.reply("Hello! I\'m your new bot")',
   "    ),",
-  "    text(({ ctx }) =>",
-  "      ctx.reply(`You said: ${ctx.update.message.text}`)",
+  "    text(({ payload, ctx }) =>",
+  "      ctx.reply(`You said: ${payload.text}`)",
   "    )",
   "  ])",
   '  .run({ bot_token: "YOUR_BOT_TOKEN" })'
@@ -192,6 +192,11 @@ const defaultInstall = heroTabs[0].install
 </script>
 
 <style>
+  /* the glow reaches past the hero's sides: keep it from widening the page */
+  :global(.main-frame:has(.landing-hero)) {
+    overflow-x: clip;
+  }
+
   .landing-hero {
     position: relative;
     display: grid;
