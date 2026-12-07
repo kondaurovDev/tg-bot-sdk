@@ -2,7 +2,7 @@ import { defineConfig } from "tsdown"
 
 export default defineConfig({
   // `@tsgram/emulator` and `@tsgram/emulator/node` (`serve`)
-  entry: ["src/index.ts", "src/node.ts"],
+  entry: { index: "src/index.ts", node: "src/http/node.ts" },
   format: ["esm", "cjs"],
   dts: true,
   // The main entry runs anywhere `fetch` does: no Node built-ins, no syntax

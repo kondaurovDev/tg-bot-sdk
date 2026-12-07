@@ -15,33 +15,52 @@ puts it on a port.
 
 ```
 src/
-  index.ts       public exports
-  types.ts       public types: TgBotEmulator, EmulatorEvent, EmulatorDraft, …
-  emulator.ts    assembly: identities, state, method table, client, user side
-  state.ts       EmulatorState — the single mutable core (see below)
-  client.ts      TgBotClient facade: dispatch, error mapping, getFile
-  http.ts        the HTTP mode: a fetch-shaped handler over the client facade
-  node.ts        entry `@tsgram/emulator/node`: serve() on node:http
-  errors.ts      EmulatorApiError (code + message → NotOkResponse)
-  text.ts        outgoing text: bot_command detection, parse_mode dispatch
-  html.ts        HTML parse mode: tags → text + MessageEntity[]
-  rich.ts        InputRichMessage → RichMessage (blocks passthrough, html→blocks)
-  outgoing.ts    shared outgoing-message pieces: base fields, caption, reply
-  api/           Bot API method handlers, grouped by domain
-    updates.ts   get_updates (long poll, offset confirmation), webhook stubs
-    messages.ts  send/edit/delete/forward/copy
-    media.ts     send_photo/document/…/dice + get_file
-    drafts.ts    send_message_draft, send_rich_message(_draft)
-    chat.ts      chat actions, reactions, callback answers, get_me/get_chat
-    profile.ts   get_my_*/set_my_* (name, descriptions, commands, photo, settings)
-    widgets.ts   send_widget/send_shared_widget, answer_widget_query, widget data
+  index.ts           public exports (the only module at the root)
+  emulator/
+    emulator.ts      assembly: identities, state, method table, client, user side
+    types.ts         public types: TgBotEmulator, EmulatorEvent, EmulatorDraft, …
+    wait.ts          nextEvent / nextBotMessage over the event bus
+  state/
+    state.ts         EmulatorState — the single mutable core (see below)
+    errors.ts        EmulatorApiError (code + message → NotOkResponse)
+  methods/           Bot API method handlers, grouped by domain
+    table.ts         every handler bound to one state: the MethodTable
+    client.ts        TgBotClient facade: dispatch, error mapping, getFile
+    updates.ts       get_updates (long poll, offset confirmation), webhook stubs
+    messages.ts      send/delete/forward/copy
+    edits.ts         edit_message_text/caption/reply_markup
+    media.ts         send_photo/document/…/dice/location/contact
+    files.ts         the upload store's door: storeFile, get_file
+    drafts.ts        send_message_draft, send_rich_message(_draft)
+    chat.ts          chat actions, reactions, callback answers, get_me/get_chat
+    profile.ts       get_my_*/set_my_* (name, descriptions, commands, photo, settings)
+    widgets.ts       send_widget/send_shared_widget, answer_widget_query, widget edits
+    widget-data.ts   widget byte limits and data replacement (shared ones everywhere)
+  message/           building message content
+    outgoing.ts      shared outgoing-message pieces: base fields, caption, reply
+    text.ts          outgoing text: bot_command detection, parse_mode dispatch
+    html.ts          HTML parse mode: tags → text + MessageEntity[]
+    rich.ts          InputRichMessage → RichMessage (blocks passthrough, html→blocks)
+  user/              the virtual user's side, bound in actions.ts
+    messages.ts      send text and media, edit own messages, delete, react
+    buttons.ts       tapButton (inline keyboards and rich `buttons` blocks)
+    inline.ts        sendInlineQuery, chooseInlineResult
+    widgets.ts       widgetRequest
+  http/              the HTTP mode
+    handler.ts       routing: /bot<token>/<method>, /file/bot<token>/<path>
+    params.ts        query, JSON, urlencoded and multipart parameters
+    request.ts       native signals, `duplex`, abort like fetch
+    node.ts          entry `@tsgram/emulator/node`: serve() on node:http
 ```
 
-Each `api/*.ts` exports a factory `(state) => { method_name: handler }`;
-`emulator.ts` merges the tables and hands them to the client facade. The
-merged table is typed against the generated `Api` (`MethodTable` in
-`client.ts`): a handler whose input or result drifts from the real method's
-signature does not compile.
+Each method is a function `(state) => (input) => result`, and each
+`methods/*.ts` exports a factory that binds its methods to a state under
+their snake_case names; `table.ts` merges the factories and `emulator.ts`
+hands the table to the client facade. The table is typed against the
+generated `Api` (`MethodTable` in `client.ts`): a handler whose input or
+result drifts from the real method's signature does not compile. The user
+side is built the same way. The layout and the size of functions are held
+by lint (`tools/lint`, the size rules in `.oxlintrc.json`).
 
 ## The state
 
@@ -129,9 +148,9 @@ stored in `uploads` under a minted `emu-file-N` id; `get_file` and
 `<file_id>/<file_name>`, which is how the HTTP mode finds the bytes again.
 String inputs (existing file_id / URL) pass through as stub descriptors.
 
-**HTTP.** `emulator.fetch` (`http.ts`) is a function shaped like the global
+**HTTP.** `emulator.fetch` (`http/handler.ts`) is a function shaped like the global
 `fetch`, so it can be handed to a library as its `fetch`, or served on a
-port by `serve` (`node.ts`, the one module with Node built-ins, kept out of
+port by `serve` (`http/node.ts`, the one module with Node built-ins, kept out of
 the main entry). It routes `/bot<token>/(test/)?<method>` to the client
 facade's `executeSafe` and `/file/bot<token>/<file_path>` to `uploads`; the
 token is not checked. The method name is matched without case or

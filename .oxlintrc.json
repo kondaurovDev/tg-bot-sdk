@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "node", "promise", "import"],
+  // The repo's own rules (tools/lint): the src/ and test/ layout
+  "jsPlugins": ["./tools/lint/plugin.ts"],
   "rules": {
     "import/no-cycle": "error",
     "import/no-self-import": "error",
@@ -35,6 +37,36 @@
             "null": "ignore"
           }
         ]
+      }
+    },
+    {
+      // src/ as folders by concept beside the facade, test/ as folders
+      // (tools/lint): a package joins with the commit that lays it out
+      "files": ["packages/emulator/src/**", "packages/emulator/test/**"],
+      "rules": { "repo/src-layout": "error" }
+    },
+    {
+      // Size and shape, package by package as each is brought within them
+      // (tools/lint/README.md)
+      "files": ["packages/emulator/src/**"],
+      "rules": {
+        "max-lines-per-function": [
+          "error",
+          { "max": 80, "skipComments": true, "skipBlankLines": true }
+        ],
+        "max-lines": ["error", { "max": 500, "skipComments": true, "skipBlankLines": true }],
+        "complexity": ["error", { "max": 20 }],
+        "max-depth": ["error", { "max": 4 }],
+        "max-params": ["error", { "max": 4 }],
+        "max-nested-callbacks": ["error", { "max": 4 }],
+        "import/max-dependencies": ["error", { "max": 20 }],
+        "unicorn/consistent-function-scoping": "error",
+        "no-nested-ternary": "error",
+        "no-param-reassign": "error",
+        "no-loop-func": "error",
+        "prefer-const": "error",
+        "no-useless-return": "error",
+        "default-param-last": "error"
       }
     },
     {
