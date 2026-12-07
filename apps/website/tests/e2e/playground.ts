@@ -12,30 +12,15 @@
  * them all. `@ipad` picks one of several booted simulators.
  *
  * Needs the dev server (procdeck proc `website`; PLAYGROUND_URL overrides
- * the URL), a booted simulator, and the Safari driver from the garage repo
- * (`tools/sim`; GARAGE_SIM points elsewhere). It talks to CoreSimulator, so
- * it runs outside the Bash sandbox. See the `playground-sim` skill.
+ * the URL), a booted simulator and `simdeck` on PATH (`./simdeck.ts` wraps
+ * its `web` commands). It talks to CoreSimulator, so it runs outside the
+ * Bash sandbox. See the `playground-sim` skill.
  */
 import { execFileSync } from "node:child_process"
-import { homedir, tmpdir } from "node:os"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { pathToFileURL } from "node:url"
 
-type Driver = {
-  start(url: string, options: { pick?: string; fresh?: boolean }): Promise<{ udid: string }>
-  tap(target: string, nth?: number): Promise<void>
-  type(target: string, text: string): Promise<string>
-  key(name: "Enter" | "Escape" | "Tab"): Promise<void>
-  texts(target: string): Promise<string[]>
-  count(target: string): Promise<number>
-  wait(target: string, seconds?: number): Promise<void>
-  gone(target: string, seconds?: number): Promise<void>
-  shot(path: string): Promise<string>
-  open(target: string): Promise<string>
-}
-
-const SIM = process.env["GARAGE_SIM"] ?? join(homedir(), "Projects/garage/tools/sim")
-const web: Driver = await import(pathToFileURL(join(SIM, "src/web/driver.ts")).href)
+import * as web from "./simdeck.ts"
 
 // procdeck's stable address for the proc (it proxies to Astro's own port)
 const deckUrl = (): string => {
@@ -201,7 +186,7 @@ const startUrl = new URL(PLAYGROUND)
 startUrl.searchParams.set("e2e", String(Date.now()))
 await web.start(startUrl.toString(), {
   fresh: true,
-  ...(device === undefined ? {} : { pick: device })
+  ...(device === undefined ? {} : { device })
 })
 await web.wait("#example-picker", 30)
 
