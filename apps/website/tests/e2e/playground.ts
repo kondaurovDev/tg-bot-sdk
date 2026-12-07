@@ -14,7 +14,7 @@
  * Needs the dev server (procdeck proc `website`; PLAYGROUND_URL overrides
  * the URL), a booted simulator and `simdeck` on PATH (`./simdeck.ts` wraps
  * its `web` commands). It talks to CoreSimulator, so it runs outside the
- * Bash sandbox. See the `playground-sim` skill.
+ * Bash sandbox. See the `simdeck` skill.
  */
 import { execFileSync } from "node:child_process"
 import { tmpdir } from "node:os"

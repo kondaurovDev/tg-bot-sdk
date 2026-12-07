@@ -20,7 +20,7 @@ Monorepo (`pnpm workspaces`). Two npm packages are published: `tsgram` and `@tsg
 
 Dependency chain: inside `tsgram`, `api` <- `client` <- `bot`, by relative imports; `emulator` depends on `tsgram` (its types and client; the framework only in its tests); `emulator-react` on `tsgram` and `emulator`; `playground` on all of them. Packages resolve each other through `dist/`, so a change in one is visible to the next only after it is rebuilt — except `playground`, which the website compiles from source (its worker and Monaco need the website's Vite).
 
-The details of each package and app load from `.claude/rules/` when you touch its files. Updating to a new Bot API version is the `bot-api-update` skill; looking at the site in the iOS simulator is `simulator`, and the playground's smoke test `playground-sim`.
+The details of each package and app load from `.claude/rules/` when you touch its files. Updating to a new Bot API version is the `bot-api-update` skill; looking at the site and the playground in the iOS simulator is `simdeck`.
 
 ## Key conventions
 

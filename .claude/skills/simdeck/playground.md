@@ -1,13 +1,7 @@
----
-name: playground-sim
-description: Check the website playground in the iOS simulator's Safari — run the smoke test over every example, or drive the page step by step to reproduce a bug and look at it. Use after changing the playground (packages/playground and its examples), the chat (packages/emulator-react), or the emulator and the SDK the playground runs; when asked to check how the playground works on a phone or tablet; and when a playground bug needs reproducing.
----
+# The playground
 
-# The playground in the simulator
-
-The page is driven with `simdeck web`. The `simulator` skill has the setup
-(the dev server, the booted simulator, Safari on screen, the sandbox) and the
-commands; this one is what is specific to the playground.
+What is specific to the playground; the setup and how to call `simdeck` are in
+[`SKILL.md`](SKILL.md).
 
 ## Before
 
@@ -81,4 +75,4 @@ editor never shows. Code importing the names from before 2.0
 - `wait "#chat"` is true while the bot is still starting; wait for
   `[data-testid="chat"][data-bot="running"][data-busy="false"]` before sending.
 - The bottom bar over the editor is Astro's dev toolbar, not the playground.
-- Long presses and double taps: "Real touches" in the `simulator` skill.
+- Long presses and double taps: [`touches.md`](touches.md).

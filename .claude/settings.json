@@ -38,6 +38,7 @@
       "Bash(../../node_modules/.bin/vitest *)",
       "Bash(node --test .claude/hooks/guard.test.ts)",
       "Bash(procdeck *)",
+      "Bash(simdeck *)",
       "Bash(node apps/website/tests/e2e/playground.ts)",
       "Bash(node apps/website/tests/e2e/playground.ts *)"
     ],
@@ -64,7 +65,10 @@
       "pnpm --filter tsgram gen",
       "pnpm --filter tsgram gen:bot:api",
       "pnpm --filter tsgram gen:webapp:api",
-      "pnpm --filter tsgram gen:refresh"
+      "pnpm --filter tsgram gen:refresh",
+      "simdeck *",
+      "node apps/website/tests/e2e/playground.ts",
+      "node apps/website/tests/e2e/playground.ts *"
     ],
     "network": {
       "allowedDomains": ["localhost", "*.localhost", "127.0.0.1", "core.telegram.org"],
