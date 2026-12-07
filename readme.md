@@ -2,6 +2,7 @@
 
 [![NPM Version](https://img.shields.io/npm/v/tsgram)](https://www.npmjs.com/package/tsgram)
 [![Docs](https://img.shields.io/badge/Docs-tg--bot--sdk.website-blue)](https://tg-bot-sdk.website)
+[![E2E against the live Bot API](https://github.com/kondaurovDev/tg-bot-sdk/actions/workflows/e2e.yml/badge.svg)](https://github.com/kondaurovDev/tg-bot-sdk/actions/workflows/e2e.yml)
 ![Telegram Bot API](https://img.shields.io/badge/BotApi-10.5-blue)
 ![Telegram WebApp](https://img.shields.io/badge/Telegram.WebApp-10.1-orange)
 
@@ -11,10 +12,10 @@ Type-safe TypeScript SDK for building Telegram bots. Types are generated from th
 
 ## 📦 Packages
 
-| Package                                   | What it is                                                                                                                       | Use it when                                                                |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`tsgram`](./packages/tsgram)             | The bot framework, the HTTP client and the Bot API types in one package with zero dependencies                                   | Building a bot, calling the Bot API, or typing your own code               |
-| [`@tsgram/emulator`](./packages/emulator) | In-memory Bot API emulator: a drop-in client for `bot.run()` — send messages, tap buttons, await replies, in Node or the browser | Unit-testing a bot without a token, network, or BotFather (dev dependency) |
+| Package                                   | What it is                                                                                                                                                          | Use it when                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`tsgram`](./packages/tsgram)             | The bot framework, the HTTP client and the Bot API types in one package with zero dependencies                                                                      | Building a bot, calling the Bot API, or typing your own code                              |
+| [`@tsgram/emulator`](./packages/emulator) | In-memory Bot API emulator: send messages, tap buttons, await replies — a drop-in client for `bot.run()`, or a local Bot API server for grammY, Telegraf and others | Unit-testing a bot on any library without a token, network, or BotFather (dev dependency) |
 
 `tsgram` has three entry points, and an app gets only the ones it imports:
 
@@ -29,6 +30,14 @@ The framework is built on the client, the client on the types; the emulator plug
 Until 2.0 these were `@effect-ak/tg-bot`, `@effect-ak/tg-bot-client`, `@effect-ak/tg-bot-api` and `@effect-ak/tg-bot-emulator`: the API is the same, [only the imports changed](https://tg-bot-sdk.website/getting-started/migration/).
 
 ## 🚀 Quick Start
+
+Start from a template — long polling or a Cloudflare Worker, with a test on the emulator:
+
+```bash
+npm create @tsgram my-bot
+```
+
+Or add `tsgram` to a project of your own:
 
 ### Bot Framework
 
@@ -106,6 +115,8 @@ bot.stop()
 ```
 
 The same handlers, the same polling loop — every API call stays in memory. The emulator also models inline buttons, drafts (`ctx.stream`), reactions, media and inline mode; see [Testing Bots](https://tg-bot-sdk.website/bot-runner/testing-bots/).
+
+The emulator speaks the Bot API over HTTP too, so a bot built with grammY, Telegraf or any other library can be tested against it: `serve(emulator)` from `@tsgram/emulator/node` puts it on a local port, and the library's API root points there. See [Testing grammY and Telegraf Bots](https://tg-bot-sdk.website/bot-runner/testing-other-libraries/).
 
 ## 🎯 Key Features
 

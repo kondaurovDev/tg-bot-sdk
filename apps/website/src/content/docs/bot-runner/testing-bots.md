@@ -7,7 +7,9 @@ The `@tsgram/emulator` package is an in-memory Telegram Bot API
 emulator. Your bot runs against it unchanged — same handlers, same polling
 loop — but every API call stays in memory: no token, no network, no BotFather.
 It works in Node and in the browser (the [playground](/playground/) uses it
-for its virtual chat).
+for its virtual chat), and it speaks the Bot API over HTTP too, so a bot built
+with another library can use it as well
+([Testing grammY and Telegraf Bots](/bot-runner/testing-other-libraries/)).
 
 ```bash
 npm install -D @tsgram/emulator
@@ -135,7 +137,7 @@ needs:
 
 | Area             | Methods                                                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Updates          | `get_updates` with real long-poll semantics: a pending call resolves the moment an update is pushed; `offset` confirms updates                               |
+| Updates          | `get_updates` with real long-poll semantics: a pending call resolves the moment an update is pushed; `offset` confirms updates; `delete_webhook`             |
 | Messaging        | `send_message`, `edit_message_text`, `edit_message_caption`, `edit_message_reply_markup`, `delete_message(s)`, `forward_message`, `copy_message`             |
 | Streaming drafts | `send_message_draft` (Bot API 9.3+): "Thinking…" placeholder, animated updates; any sent message finalizes the draft                                         |
 | Rich messages    | `send_rich_message`, `send_rich_message_draft` (Bot API 10.1+): `blocks` pass through, `html` converts to blocks; `edit_message_text` accepts `rich_message` |
@@ -176,3 +178,11 @@ const emulator = makeTgBotEmulator({
   bot: { id: 1000, first_name: "My Bot", username: "my_test_bot" }
 })
 ```
+
+## Bots Built With Other Libraries
+
+The emulator also speaks the Bot API over HTTP: `serve(emulator)` from
+`@tsgram/emulator/node` puts it on a local port, so a bot on grammY, Telegraf
+or any other library runs against it with its API root pointed there. Acting
+as the user and observing the chat work the same. See
+[Testing grammY and Telegraf Bots](/bot-runner/testing-other-libraries/).

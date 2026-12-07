@@ -65,6 +65,32 @@ Don't want to install anything? [Open the Playground](/playground/) and run a bo
 
 </Steps>
 
+## Start From a Template
+
+`@tsgram/create` writes a whole project instead: the bot, its entry point and
+a test that runs it on the [emulator](/bot-runner/testing-bots/).
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm">
+    <Code code="npm create @tsgram my-bot" lang="sh" />
+  </TabItem>
+  <TabItem label="pnpm">
+    <Code code="pnpm create @tsgram my-bot" lang="sh" />
+  </TabItem>
+  <TabItem label="yarn">
+    <Code code="yarn create @tsgram my-bot" lang="sh" />
+  </TabItem>
+</Tabs>
+
+It asks for a template and, optionally, the token:
+
+- **polling** — the bot above, run with `tsx`; the token goes to `.env`.
+- **worker** — a Cloudflare Worker that gets updates by webhook, verified with
+  a generated secret token, and deploys with `wrangler`. Its README has the
+  deploy steps.
+
+Then `npm install`, `npm test`, `npm run dev`.
+
 ## One package, three entry points
 
 `tsgram` is the only dependency a bot needs. The framework, the HTTP client and the Bot API types are three entry points of the same package:

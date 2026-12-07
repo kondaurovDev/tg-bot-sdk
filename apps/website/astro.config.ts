@@ -126,6 +126,7 @@ export default defineConfig({
             { label: "Screens", slug: "bot-runner/screens" },
             { label: "Running Bots", slug: "bot-runner/running-bots" },
             { label: "Testing Bots", slug: "bot-runner/testing-bots" },
+            { label: "Testing grammY & Telegraf", slug: "bot-runner/testing-other-libraries" },
             { label: "Examples", slug: "bot-runner/examples" }
           ]
         },
