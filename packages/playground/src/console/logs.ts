@@ -5,7 +5,7 @@
  */
 import type { Update } from "tsgram/api"
 
-import type { HandleStatus, LogLevel, WorkerEvent } from "./protocol"
+import type { HandleStatus, LogLevel, WorkerEvent } from "../runner/protocol"
 
 export interface LogEntry {
   id: number

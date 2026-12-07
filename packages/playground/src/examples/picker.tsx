@@ -1,8 +1,8 @@
 /**
- * @module example-picker
+ * @module picker
  * The searchable list of examples, grouped. A press outside closes it.
  */
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 
 import { EXAMPLES, findExample, type Example } from "./examples"
 
@@ -21,20 +21,23 @@ const groupsOf = (examples: readonly Example[]) => {
   return groups
 }
 
-export const ExamplePicker = ({ active, onPick }: ExamplePickerProps) => {
-  const [open, setOpen] = useState(false)
-  const [query, setQuery] = useState("")
-  const wrapper = useRef<HTMLDivElement>(null)
-
+/** While open, a press outside the wrapper or Escape closes it. */
+const useCloseOnOutside = (
+  open: boolean,
+  wrapper: RefObject<HTMLDivElement | null>,
+  close: () => void
+) => {
+  const closeRef = useRef(close)
+  closeRef.current = close
   useEffect(() => {
     if (!open) return
     // pointerdown, not click: iOS sends no click for a tap on a plain area
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && wrapper.current?.contains(event.target)) return
-      setOpen(false)
+      closeRef.current()
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape") closeRef.current()
     }
     document.addEventListener("pointerdown", onPointerDown)
     document.addEventListener("keydown", onKeyDown)
@@ -42,7 +45,15 @@ export const ExamplePicker = ({ active, onPick }: ExamplePickerProps) => {
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("keydown", onKeyDown)
     }
-  }, [open])
+  }, [open, wrapper])
+}
+
+export const ExamplePicker = ({ active, onPick }: ExamplePickerProps) => {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const wrapper = useRef<HTMLDivElement>(null)
+
+  useCloseOnOutside(open, wrapper, () => setOpen(false))
 
   const needle = query.trim().toLowerCase()
   const groups = groupsOf(

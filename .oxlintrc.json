@@ -41,12 +41,12 @@
     },
     {
       // src/ as folders by concept beside the facade, test/ as folders
-      // (tools/lint): a package joins with the commit that lays it out
+      // (tools/lint)
       "files": ["packages/*/src/**", "packages/*/test/**"],
       "rules": { "repo/src-layout": "error" }
     },
     {
-      // Size and shape, package by package as each is brought within them
+      // Size and shape: a function that outgrows them is split, not exempted
       // (tools/lint/README.md)
       "files": ["packages/*/src/**"],
       "rules": {

@@ -24,20 +24,13 @@ export const LEGACY_SDK_IMPORTS: Readonly<Record<string, string>> = {
  */
 export const rewriteSdkImports = (code: string, packages: ReadonlySet<string>): string => {
   const importRe = /import\s*(?:(\*\s*as\s+\w+)|\{([^}]*)\}|(\w+))\s*from\s*["']([^"']+)["'];?/g
-  return code.replace(
-    importRe,
-    (
-      statement: string,
-      namespace: string | undefined,
-      named: string | undefined,
-      defaultName: string | undefined,
-      specifier: string
-    ) => {
-      if (!packages.has(specifier)) return statement
-      const source = `globalThis.${SDK_GLOBAL}[${JSON.stringify(specifier)}]`
-      if (namespace) return `const ${namespace.replace(/\*\s*as\s+/, "")} = ${source};`
-      if (named !== undefined) return `const {${named.replaceAll(/\s+as\s+/g, ": ")}} = ${source};`
-      return `const ${defaultName ?? "_default"} = ${source}.default ?? ${source};`
-    }
-  )
+  // The captures, in order; the offset and the input after them are not read
+  return code.replace(importRe, (statement: string, ...captures: (string | undefined)[]) => {
+    const [namespace, named, defaultName, specifier] = captures
+    if (specifier === undefined || !packages.has(specifier)) return statement
+    const source = `globalThis.${SDK_GLOBAL}[${JSON.stringify(specifier)}]`
+    if (namespace) return `const ${namespace.replace(/\*\s*as\s+/, "")} = ${source};`
+    if (named !== undefined) return `const {${named.replaceAll(/\s+as\s+/g, ": ")}} = ${source};`
+    return `const ${defaultName ?? "_default"} = ${source}.default ?? ${source};`
+  })
 }

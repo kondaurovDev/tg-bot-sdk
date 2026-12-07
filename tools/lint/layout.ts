@@ -26,7 +26,8 @@ export const layoutProblem = (filename: string, list = modulesIn): string | unde
     return "test/ holds folders named for what they test (as in src/): move this file into one."
   }
   const src = parts.lastIndexOf("src")
-  if (src < 0) return undefined
+  // Ambient declarations (vite-env.d.ts) are not modules
+  if (src < 0 || filename.endsWith(".d.ts")) return undefined
   if (parts.length - src === 2) {
     return basename(filename) === "index.ts"
       ? undefined

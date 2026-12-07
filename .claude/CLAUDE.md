@@ -50,7 +50,7 @@ CI: GitHub Actions, Node.js 24, pnpm at the version pinned in `packageManager`; 
 Dependencies are updated by hand, in one commit, not by pull requests from Dependabot: it only raises alerts. pnpm itself refuses a version published less than a day ago (`minimumReleaseAge`). Held back on purpose, each a migration of its own:
 
 - `effect` 3: version 4 means rewriting codegen.
-- `monaco-editor` 0.54: the npm package is only the types for the copy the playground loads from the CDN (`MONACO_CDN` in `packages/playground/src/monaco.ts`), so both move together; 0.55+ moves the TypeScript API to a top-level namespace and needs a check in the browser.
+- `monaco-editor` 0.54: the npm package is only the types for the copy the playground loads from the CDN (`MONACO_CDN` in `packages/playground/src/editor/monaco.ts`), so both move together; 0.55+ moves the TypeScript API to a top-level namespace and needs a check in the browser.
 
 ## Sandbox and guarded commands
 

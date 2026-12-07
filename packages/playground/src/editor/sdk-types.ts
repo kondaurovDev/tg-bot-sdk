@@ -6,7 +6,7 @@
  * relatively: each file becomes a module of its own, and the relative
  * specifiers are rewritten to those modules' names.
  */
-import { LEGACY_SDK_IMPORTS } from "./sdk-imports"
+import { LEGACY_SDK_IMPORTS } from "../runner/sdk-imports"
 
 /** The built files that are the package's entry points, by file name. */
 const ENTRY_MODULES: Readonly<Record<string, string>> = {

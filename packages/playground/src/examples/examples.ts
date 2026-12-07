@@ -4,16 +4,16 @@
  * ordinary TypeScript — typechecked with the package — and come in as
  * strings through Vite's `?raw`.
  */
-import command from "../examples/command.ts?raw"
-import dice from "../examples/dice.ts?raw"
-import echo from "../examples/echo.ts?raw"
-import empty from "../examples/empty.ts?raw"
-import file from "../examples/file.ts?raw"
-import inline from "../examples/inline.ts?raw"
-import rich from "../examples/rich.ts?raw"
-import screens from "../examples/screens.ts?raw"
-import stream from "../examples/stream.ts?raw"
-import widget from "../examples/widget.ts?raw"
+import command from "../../examples/command.ts?raw"
+import dice from "../../examples/dice.ts?raw"
+import echo from "../../examples/echo.ts?raw"
+import empty from "../../examples/empty.ts?raw"
+import file from "../../examples/file.ts?raw"
+import inline from "../../examples/inline.ts?raw"
+import rich from "../../examples/rich.ts?raw"
+import screens from "../../examples/screens.ts?raw"
+import stream from "../../examples/stream.ts?raw"
+import widget from "../../examples/widget.ts?raw"
 
 export interface Example {
   /** The file name; also the key of the visitor's saved edits. */

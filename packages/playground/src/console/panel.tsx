@@ -1,5 +1,5 @@
 /**
- * @module console-panel
+ * @module panel
  * The console: a status strip with the run's counters, and a drawer of
  * log entries above it. Long entries start collapsed to their first line.
  */

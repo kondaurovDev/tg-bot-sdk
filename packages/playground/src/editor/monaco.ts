@@ -11,7 +11,7 @@ import { sdkTypeLibs } from "./sdk-types"
 
 // Vite imports the built declarations as strings: the three entry points of
 // `tsgram` and the chunks they share, whose file names change with the build
-const sdkDeclarations = import.meta.glob<string>("../../tsgram/dist/*.d.ts", {
+const sdkDeclarations = import.meta.glob<string>("../../../tsgram/dist/*.d.ts", {
   query: "?raw",
   import: "default",
   eager: true
