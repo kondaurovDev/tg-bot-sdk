@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { runCli, type CliIo } from "~/cli"
+import { runCli, type CliIo } from "~/cli/cli"
 
 let cwd: string
 let output: string[]

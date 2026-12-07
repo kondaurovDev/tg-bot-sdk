@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createInterface } from "node:readline/promises"
 
-import { runCli } from "./cli"
+import { runCli } from "./cli/cli"
 
 const terminal =
   process.stdin.isTTY && process.stdout.isTTY
