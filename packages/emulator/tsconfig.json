@@ -3,6 +3,8 @@
   "include": ["src", "test"],
   "compilerOptions": {
     "lib": ["DOM", "ESNext"],
+    // For `src/node.ts` (`@tsgram/emulator/node`) and the tests; the rest stays free of Node built-ins
+    "types": ["node"],
     "paths": {
       "~/*": ["./src/*"],
       "~test/*": ["./test/*"]

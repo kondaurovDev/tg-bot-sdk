@@ -1,10 +1,12 @@
 {
   "name": "@tsgram/emulator",
   "version": "2.0.0",
-  "description": "In-memory Telegram Bot API emulator: test bots without a token, network, or BotFather",
+  "description": "In-memory Telegram Bot API emulator: test a bot built on any library (tsgram, grammY, Telegraf) without a token, network, or BotFather",
   "keywords": [
     "emulator",
+    "grammy",
     "mock",
+    "telegraf",
     "telegram",
     "telegram-bot",
     "telegram-bot-api",
@@ -41,6 +43,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "require": "./dist/node.cjs"
+    },
     "./dist/*": "./dist/*"
   },
   "publishConfig": {
@@ -53,5 +60,9 @@
   },
   "dependencies": {
     "tsgram": "workspace:^"
+  },
+  "devDependencies": {
+    "grammy": "^1.48.0",
+    "telegraf": "^4.16.3"
   }
 }

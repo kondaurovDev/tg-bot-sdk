@@ -186,7 +186,8 @@ export const mediaMethods = (state: EmulatorState) => ({
       file_id: input.file_id,
       file_unique_id: `${input.file_id}-u`,
       file_size: upload.content.byteLength,
-      file_path: upload.file_name
+      // `<file_id>/<name>`: the HTTP mode serves the bytes under /file/bot<token>/<file_path>
+      file_path: `${input.file_id}/${upload.file_name}`
     }
   }
 })

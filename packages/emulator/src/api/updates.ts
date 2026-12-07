@@ -2,9 +2,11 @@
  * @module api-updates
  * `get_updates` with real long-poll semantics: an empty queue holds the
  * request until an update is pushed or the timeout elapses; `offset`
- * confirms (drops) delivered updates.
+ * confirms (drops) delivered updates. There is never a webhook: the
+ * webhook methods answer as if none was set, since grammY and Telegraf
+ * call `delete_webhook` before they start polling.
  */
-import type { GetUpdatesInput, Update } from "tsgram/api"
+import type { DeleteWebhookInput, GetUpdatesInput, Update, WebhookInfo } from "tsgram/api"
 
 import type { EmulatorState } from "../state"
 
@@ -18,5 +20,14 @@ export const updateMethods = (state: EmulatorState) => ({
       await state.waitForUpdate(input.timeout)
     }
     return state.pendingUpdates.slice(0, input.limit ?? 100)
-  }
+  },
+  delete_webhook: (input: DeleteWebhookInput): boolean => {
+    if (input.drop_pending_updates) state.pendingUpdates = []
+    return true
+  },
+  get_webhook_info: (): WebhookInfo => ({
+    url: "",
+    has_custom_certificate: false,
+    pending_update_count: state.pendingUpdates.length
+  })
 })

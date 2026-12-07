@@ -35,6 +35,12 @@ exercise in tests and the playground; stay lenient elsewhere.
       `inline_feedback_share_denominator`, `can_communicate_with_bots`; no
       setting changes what the emulator lets the bot or the user do.
 
+- [x] **HTTP mode** (done) — `emulator.fetch` and `serve()` answer the Bot
+      API wire protocol, so grammY, Telegraf and other libraries test against
+      the emulator. Not emulated: `set_webhook` (the emulator only delivers
+      through `get_updates`), the token (any token works), size limits on
+      uploads.
+
 ## Medium
 
 - [ ] **Draft TTL** — real drafts expire after ~30 s; an opt-in timer would

@@ -19,6 +19,8 @@ import type {
 } from "tsgram/api"
 import type { FileContent, TgBotClient } from "tsgram/client"
 
+import type { EmulatorFetch } from "./http"
+
 export interface EmulatorOptions {
   /** Id of the single virtual chat. Default: `1`. */
   chat_id?: number
@@ -108,6 +110,14 @@ export interface WidgetRequestOptions {
 export interface TgBotEmulator {
   /** Drop-in client for `bot.run({ client })` / `makeTgBotClient` call sites. */
   readonly client: TgBotClient
+  /**
+   * The emulator over HTTP, shaped like the global `fetch`: answers
+   * `<any origin>/bot<token>/<method>` the way `api.telegram.org` does, and
+   * `/file/bot<token>/<file_path>` with the bytes behind `get_file`. Hand it
+   * to a client that takes a custom `fetch`, or put it on a port with
+   * `serve` from `@tsgram/emulator/node` and point a library's API root there.
+   */
+  readonly fetch: EmulatorFetch
   /** The virtual human user updates are sent from. */
   readonly user: User
   /** The bot's own user; `get_me` returns it as `BotFullInfo`. */

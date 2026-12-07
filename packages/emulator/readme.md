@@ -1,9 +1,51 @@
 # @tsgram/emulator
 
-In-memory Telegram Bot API emulator. Test bots built with
-[`tsgram`](https://www.npmjs.com/package/tsgram) without a
-token, network, or BotFather — the whole Bot API round trip happens in memory,
-in Node or in the browser.
+In-memory Telegram Bot API emulator for testing bots: no token, no network,
+no BotFather. It keeps a chat in memory, answers the bot's API calls the way
+Telegram does, and lets a test act as the user — send a message, tap a
+button, react — then assert on what the bot replied.
+
+It works with a bot built on any library. A bot on
+[`tsgram`](https://www.npmjs.com/package/tsgram) takes its client directly;
+a bot on grammY, Telegraf or anything else talks to it over HTTP.
+
+```bash
+npm install -D @tsgram/emulator
+```
+
+## A bot on grammY, Telegraf or any other library
+
+`serve()` from `@tsgram/emulator/node` puts the emulator on a local port and
+answers `/bot<token>/<method>` the way `api.telegram.org` does: JSON,
+urlencoded and multipart bodies, files and `attach://`, the `{ ok, result }`
+envelope. Point the library's API root at it; any token works.
+
+```ts
+import { Bot } from "grammy"
+import { makeTgBotEmulator } from "@tsgram/emulator"
+import { serve } from "@tsgram/emulator/node"
+
+const emulator = makeTgBotEmulator()
+const server = await serve(emulator) // http://127.0.0.1:<free port>
+
+const bot = new Bot("123:abc", { client: { apiRoot: server.url } })
+bot.command("start", (ctx) => ctx.reply("Hello!"))
+bot.start()
+
+emulator.sendMessage("/start")
+console.log((await emulator.nextBotMessage()).text) // "Hello!"
+
+await bot.stop()
+await server.close()
+```
+
+Telegraf is the same with `new Telegraf(token, { telegram: { apiRoot: server.url } })`;
+a bot in another process or language gets `server.url` as its API root.
+
+Without a port: `emulator.fetch` is the same server as a function shaped like
+the global `fetch`, for a client that accepts a custom `fetch`.
+
+## A bot on tsgram
 
 ```ts
 import { createBot } from "tsgram"
@@ -23,6 +65,10 @@ console.log(reply.text) // "Hello!"
 bot.stop()
 ```
 
+No HTTP at all here, so it runs in the browser too: the
+[tsgram playground](https://tg-bot-sdk.website/playground/) runs bots on it in
+a Web Worker.
+
 ## Scope: a private chat with your bot
 
 The emulator deliberately models **one private 1:1 conversation** between one
@@ -38,7 +84,8 @@ methods that only make sense there return a regular "not supported" error.
 Inside that private chat — the Bot API surface a typical bot needs:
 
 - `get_updates` — with real long-poll semantics (a pending call resolves the
-  moment an update is pushed) and offset-based confirmation
+  moment an update is pushed) and offset-based confirmation; `delete_webhook`
+  and `get_webhook_info` answer as if no webhook was ever set
 - **Messaging** — `send_message`, `edit_message_text`, `edit_message_caption`,
   `edit_message_reply_markup`, `delete_message(s)`, `forward_message`,
   `copy_message`, `reply_parameters`, `parse_mode: "HTML"` → real `entities`

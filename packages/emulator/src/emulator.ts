@@ -12,7 +12,8 @@ import { messageMethods } from "./api/messages"
 import { profileMethods } from "./api/profile"
 import { updateMethods } from "./api/updates"
 import { widgetMethods } from "./api/widgets"
-import { makeEmulatorClient } from "./client"
+import { makeEmulatorClient, type MethodTable } from "./client"
+import { makeHttpHandler } from "./http"
 import { EmulatorState } from "./state"
 import { userActions } from "./user"
 import type { EmulatorEvent, EmulatorOptions, TgBotEmulator, WaitOptions } from "./types"
@@ -43,7 +44,7 @@ export const makeTgBotEmulator = (options: EmulatorOptions = {}): TgBotEmulator 
 
   const state = new EmulatorState(user, bot, chat)
 
-  const client = makeEmulatorClient(state, {
+  const methods: MethodTable = {
     ...updateMethods(state),
     ...messageMethods(state),
     ...mediaMethods(state),
@@ -51,7 +52,9 @@ export const makeTgBotEmulator = (options: EmulatorOptions = {}): TgBotEmulator 
     ...chatMethods(state),
     ...profileMethods(state),
     ...widgetMethods(state)
-  })
+  }
+  const client = makeEmulatorClient(state, methods)
+  const fetch = makeHttpHandler(state, client, Object.keys(methods))
 
   function nextEvent<E extends EmulatorEvent>(
     match: (event: EmulatorEvent) => event is E,
@@ -84,6 +87,7 @@ export const makeTgBotEmulator = (options: EmulatorOptions = {}): TgBotEmulator 
 
   return {
     client,
+    fetch,
     user,
     bot,
     chat,

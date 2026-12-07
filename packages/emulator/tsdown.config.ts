@@ -1,12 +1,15 @@
 import { defineConfig } from "tsdown"
 
 export default defineConfig({
-  entry: ["src/index.ts"],
+  // `@tsgram/emulator` and `@tsgram/emulator/node` (`serve`)
+  entry: ["src/index.ts", "src/node.ts"],
   format: ["esm", "cjs"],
   dts: true,
-  // Runs anywhere `fetch` does: no Node built-ins, no syntax lowering
+  // The main entry runs anywhere `fetch` does: no Node built-ins, no syntax
+  // lowering. Only the `node` entry imports them, and they stay imports
   platform: "neutral",
   target: false,
+  deps: { neverBundle: [/^node:/] },
   // `.js` for ESM (the package is "type": "module"), `.cjs`, `.d.ts`
   fixedExtension: false
 })

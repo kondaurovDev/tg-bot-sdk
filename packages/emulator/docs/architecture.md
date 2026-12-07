@@ -6,7 +6,10 @@ of the Telegram Bot API (types of spec version 10.5). A bot built with
 loop — because the emulator exposes a `TgBotClient`-compatible client and
 implements `get_updates` with real long-poll semantics. Everything lives in
 one process: no token, no network, works in Node and in the browser (the
-website playground runs it inside a Web Worker).
+website playground runs it inside a Web Worker). A bot built with another
+library talks to the same emulator over HTTP: `emulator.fetch` answers the
+wire protocol of `api.telegram.org`, and `serve` (`@tsgram/emulator/node`)
+puts it on a port.
 
 ## Module map
 
@@ -17,13 +20,15 @@ src/
   emulator.ts    assembly: identities, state, method table, client, user side
   state.ts       EmulatorState — the single mutable core (see below)
   client.ts      TgBotClient facade: dispatch, error mapping, getFile
+  http.ts        the HTTP mode: a fetch-shaped handler over the client facade
+  node.ts        entry `@tsgram/emulator/node`: serve() on node:http
   errors.ts      EmulatorApiError (code + message → NotOkResponse)
   text.ts        outgoing text: bot_command detection, parse_mode dispatch
   html.ts        HTML parse mode: tags → text + MessageEntity[]
   rich.ts        InputRichMessage → RichMessage (blocks passthrough, html→blocks)
   outgoing.ts    shared outgoing-message pieces: base fields, caption, reply
   api/           Bot API method handlers, grouped by domain
-    updates.ts   get_updates (long poll, offset confirmation)
+    updates.ts   get_updates (long poll, offset confirmation), webhook stubs
     messages.ts  send/edit/delete/forward/copy
     media.ts     send_photo/document/…/dice + get_file
     drafts.ts    send_message_draft, send_rich_message(_draft)
@@ -118,10 +123,33 @@ data, or `NOT_ALLOWED` / `BUSY` / `TIMEOUT` / `INVALID_ANSWER`. Its timeout
 (15 s by default, as in Telegram) is the second timer in the emulator.
 Changing a shared widget's public data rewrites every message that shows it.
 
-**Files.** Media sent as `{ file_content, file_name }` is stored in
-`uploads` under a minted `emu-file-N` id; `get_file` and `client.getFile`
-then return the actual bytes. String inputs (existing file_id / URL) pass
-through as stub descriptors.
+**Files.** Media sent as `{ file_content, file_name }` or as a `Blob` is
+stored in `uploads` under a minted `emu-file-N` id; `get_file` and
+`client.getFile` then return the actual bytes. `get_file`'s `file_path` is
+`<file_id>/<file_name>`, which is how the HTTP mode finds the bytes again.
+String inputs (existing file_id / URL) pass through as stub descriptors.
+
+**HTTP.** `emulator.fetch` (`http.ts`) is a function shaped like the global
+`fetch`, so it can be handed to a library as its `fetch`, or served on a
+port by `serve` (`node.ts`, the one module with Node built-ins, kept out of
+the main entry). It routes `/bot<token>/(test/)?<method>` to the client
+facade's `executeSafe` and `/file/bot<token>/<file_path>` to `uploads`; the
+token is not checked. The method name is matched without case or
+underscores (`sendMessage` → `send_message`). Parameters come from the query
+string and a JSON, urlencoded or multipart body; form values are strings on
+the wire, so they are read back by shape and field name — `{…}`/`[…]` as
+JSON, numbers and `true`/`false` as such, except in free-text fields
+(`text`, `caption`, …) — and `attach://<name>` points at a file part. The
+answer is the Bot API envelope, `{ ok, result }` or `{ ok: false,
+error_code, description }`, with the code as the HTTP status. There is never
+a webhook: `delete_webhook` (which grammY and Telegraf call before polling)
+succeeds and `get_webhook_info` reports an empty url. A call follows the
+request's `signal`, as `fetch` does: a library stopping its polling loop
+aborts the pending long poll and waits for it to reject. A signal from a
+polyfill (grammY in Node passes `abort-controller`'s) is bridged to a native
+one, and a stream body gets `duplex: "half"`, so `new Request` accepts what
+libraries hand to `fetch`. `test/libraries.test.ts` runs real grammY and
+Telegraf bots against it.
 
 ## Design decisions
 
