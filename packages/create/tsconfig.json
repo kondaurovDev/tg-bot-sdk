@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // The templates are checked here too, against the tsgram and emulator
+  // builds in this repo, as a project made from them resolves the published ones
+  "include": ["src", "test", "templates"],
+  "compilerOptions": {
+    "lib": ["DOM", "ESNext"],
+    "types": ["node"],
+    "paths": {
+      "~/*": ["./src/*"],
+      "tsgram": ["../tsgram/dist/index.d.ts"],
+      "tsgram/client": ["../tsgram/dist/client.d.ts"],
+      "tsgram/api": ["../tsgram/dist/api.d.ts"],
+      "@tsgram/emulator": ["../emulator/dist/index.d.ts"]
+    }
+  }
+}

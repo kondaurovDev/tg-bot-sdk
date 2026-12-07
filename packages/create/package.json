@@ -1,0 +1,50 @@
+{
+  "name": "@tsgram/create",
+  "version": "0.0.0",
+  "description": "Create a Telegram bot in TypeScript with tsgram: long polling or a Cloudflare Worker, with a test on the emulator",
+  "keywords": [
+    "bot",
+    "cloudflare-workers",
+    "create",
+    "scaffold",
+    "starter",
+    "telegram",
+    "telegram-bot",
+    "template",
+    "tsgram",
+    "typescript"
+  ],
+  "homepage": "https://tg-bot-sdk.website",
+  "bugs": {
+    "url": "https://github.com/kondaurovDev/tg-bot-sdk/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Aleksandr Kondaurov",
+    "email": "kondaurov.dev@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kondaurovDev/tg-bot-sdk",
+    "directory": "packages/create"
+  },
+  "bin": {
+    "create-tsgram": "./dist/index.js"
+  },
+  "files": [
+    "dist/*.js",
+    "templates"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
