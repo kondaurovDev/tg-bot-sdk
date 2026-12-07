@@ -3,27 +3,58 @@ import { describe, expect, it } from "vitest"
 import { initialLogs, logsReducer, type LogsState } from "../src/logs"
 import type { WorkerEvent } from "../src/protocol"
 import { rewriteSdkImports } from "../src/sdk-imports"
+import { sdkTypeLibs } from "../src/sdk-types"
 
-const SDK = new Set(["@effect-ak/tg-bot", "@effect-ak/tg-bot-api"])
+const SDK = new Set(["tsgram", "tsgram/api"])
 
 describe("rewriteSdkImports", () => {
   it("reads named, namespace and default imports from the bundled SDK", () => {
     const code = [
-      `import { createBot, defineScreens as screens } from "@effect-ak/tg-bot";`,
-      `import * as api from "@effect-ak/tg-bot-api"`,
-      `import bot from "@effect-ak/tg-bot"`
+      `import { createBot, defineScreens as screens } from "tsgram";`,
+      `import * as api from "tsgram/api"`,
+      `import bot from "tsgram"`
     ].join("\n")
 
     expect(rewriteSdkImports(code, SDK).split("\n")).toEqual([
-      `const { createBot, defineScreens: screens } = globalThis.__TG_BOT_SDK__["@effect-ak/tg-bot"];`,
-      `const api = globalThis.__TG_BOT_SDK__["@effect-ak/tg-bot-api"];`,
-      `const bot = globalThis.__TG_BOT_SDK__["@effect-ak/tg-bot"].default ?? globalThis.__TG_BOT_SDK__["@effect-ak/tg-bot"];`
+      `const { createBot, defineScreens: screens } = globalThis.__TG_BOT_SDK__["tsgram"];`,
+      `const api = globalThis.__TG_BOT_SDK__["tsgram/api"];`,
+      `const bot = globalThis.__TG_BOT_SDK__["tsgram"].default ?? globalThis.__TG_BOT_SDK__["tsgram"];`
     ])
   })
 
   it("leaves other imports alone", () => {
     const code = `import { z } from "zod"`
     expect(rewriteSdkImports(code, SDK)).toBe(code)
+  })
+})
+
+describe("sdkTypeLibs", () => {
+  const libs = sdkTypeLibs({
+    "../../tsgram/dist/index.d.ts": `import { Update } from "./index-AbC_1.js";\nexport { Update };`,
+    "../../tsgram/dist/api.d.ts": `export { Update } from "./index-AbC_1.js";`,
+    "../../tsgram/dist/index-AbC_1.d.ts": `interface Update {}\nexport { Update };`
+  })
+
+  it("declares the entry points under the names a bot imports", () => {
+    expect(libs).toContain(
+      `declare module "tsgram" {\nimport { Update } from "tsgram/dist/index-AbC_1";\nexport { Update };\n}`
+    )
+    expect(libs).toContain(
+      `declare module "tsgram/api" {\nexport { Update } from "tsgram/dist/index-AbC_1";\n}`
+    )
+  })
+
+  it("declares a shared chunk as a module the entry points can import", () => {
+    expect(libs).toContain(
+      `declare module "tsgram/dist/index-AbC_1" {\ninterface Update {}\nexport { Update };\n}`
+    )
+  })
+
+  it("keeps the names the packages had before 2.0", () => {
+    expect(libs).toContain(`declare module "@effect-ak/tg-bot" {\nexport * from "tsgram"\n}`)
+    expect(libs).toContain(
+      `declare module "@effect-ak/tg-bot-api" {\nexport * from "tsgram/api"\n}`
+    )
   })
 })
 
@@ -76,7 +107,7 @@ describe("logsReducer", () => {
 describe("share links", () => {
   it("round-trips code through the link", async () => {
     const { decodeCode, encodeCode } = await import("../src/share")
-    const code = `import { createBot } from "@effect-ak/tg-bot"\n// ✓ unicode — dashes\n`.repeat(20)
+    const code = `import { createBot } from "tsgram"\n// ✓ unicode — dashes\n`.repeat(20)
     const encoded = await encodeCode(code)
     expect(encoded).toMatch(/^[\w-]+$/)
     expect(encoded.length).toBeLessThan(code.length)

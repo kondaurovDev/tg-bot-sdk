@@ -50,5 +50,5 @@
       }
     }
   ],
-  "ignorePatterns": ["**/dist", "**/src/specification", "apps/website/.astro"]
+  "ignorePatterns": ["**/dist", "**/src/api/specification", "apps/website/.astro"]
 }

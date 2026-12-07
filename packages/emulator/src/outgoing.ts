@@ -8,8 +8,8 @@ import type {
   Message,
   ReplyKeyboardMarkup,
   ReplyParameters
-} from "@effect-ak/tg-bot-api"
-import type { FileContent } from "@effect-ak/tg-bot-client"
+} from "tsgram/api"
+import type { FileContent } from "tsgram/client"
 
 import type { EmulatorState } from "./state"
 import { parseOutgoingText } from "./text"

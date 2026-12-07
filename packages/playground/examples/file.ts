@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // Files both ways: text becomes a downloadable document, and files you
 // attach (📎 next to the message box) are inspected and echoed back.

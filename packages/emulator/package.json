@@ -1,5 +1,5 @@
 {
-  "name": "@effect-ak/tg-bot-emulator",
+  "name": "@tsgram/emulator",
   "version": "1.14.1",
   "description": "In-memory Telegram Bot API emulator: test bots without a token, network, or BotFather",
   "keywords": [
@@ -52,10 +52,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@effect-ak/tg-bot-api": "workspace:^",
-    "@effect-ak/tg-bot-client": "workspace:^"
-  },
-  "devDependencies": {
-    "@effect-ak/tg-bot": "workspace:^"
+    "tsgram": "workspace:^"
   }
 }

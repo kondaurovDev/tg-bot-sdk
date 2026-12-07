@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // A handler can return SEVERAL actions — they run in order.
 // This one first reacts to your message (👍), then echoes it back.

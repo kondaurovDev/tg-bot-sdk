@@ -10,7 +10,7 @@
  * forwards, haptics (no-ops), background requests and rate limits, and the
  * profile's sanitizing of HTML and CSS — the browser renders what it gets.
  */
-import type { Widget } from "@effect-ak/tg-bot-api"
+import type { Widget } from "tsgram/api"
 import { useContext, useEffect, useMemo, useRef, useState } from "react"
 
 import { ChatServicesContext, type ChatTheme } from "./chat-services"

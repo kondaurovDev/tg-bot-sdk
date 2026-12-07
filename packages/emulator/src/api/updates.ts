@@ -4,7 +4,7 @@
  * request until an update is pushed or the timeout elapses; `offset`
  * confirms (drops) delivered updates.
  */
-import type { GetUpdatesInput, Update } from "@effect-ak/tg-bot-api"
+import type { GetUpdatesInput, Update } from "tsgram/api"
 
 import type { EmulatorState } from "../state"
 

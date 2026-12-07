@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // Rich messages (Bot API 10.1+): structured blocks instead of plain
 // text — headings, tables, code, dividers, footers, styled buttons.

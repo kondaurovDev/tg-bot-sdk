@@ -4,7 +4,7 @@
  * click or a long press opens the message menu; a double click or a double
  * tap toggles the quick reaction.
  */
-import type { InlineKeyboardButton, Message } from "@effect-ak/tg-bot-api"
+import type { InlineKeyboardButton, Message } from "tsgram/api"
 import { useRef, type MouseEvent, type TouchEvent } from "react"
 
 import { ChatDocument, ChatPhoto } from "./chat-media"

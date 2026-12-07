@@ -1,5 +1,5 @@
-import { BotResponse, createBot } from "@effect-ak/tg-bot"
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { BotResponse, createBot } from "tsgram"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 

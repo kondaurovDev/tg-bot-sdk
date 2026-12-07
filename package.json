@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "procdeck",
-    "build": "pnpm --filter @effect-ak/tg-bot-api gen && pnpm -r build",
+    "build": "pnpm --filter tsgram gen && pnpm -r build",
     "lint": "oxlint",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",

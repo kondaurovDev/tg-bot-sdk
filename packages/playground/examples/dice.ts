@@ -1,4 +1,4 @@
-import { createBot, type BotContext, type BotResponse } from "@effect-ak/tg-bot"
+import { createBot, type BotContext, type BotResponse } from "tsgram"
 
 // A tiny casino: chat actions, dice, and inline buttons.
 export default createBot()

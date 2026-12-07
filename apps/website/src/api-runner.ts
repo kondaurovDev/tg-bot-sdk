@@ -1,7 +1,7 @@
 /**
  * `<tg-api-runner method="getMe" fields='[…]'>`: the API reference's "try it"
  * widget. The codegen writes only the tag with the method and its fields
- * (packages/api/codegen/service/markdown.ts); this element renders the form,
+ * (packages/tsgram/codegen/service/markdown.ts); this element renders the form,
  * calls the method with the visitor's token and shows the reply. The token
  * is shared with the playground's real mode (same localStorage key).
  */

@@ -1,5 +1,5 @@
 {
-  "name": "@effect-ak/tg-bot-playground",
+  "name": "@tsgram/playground",
   "version": "0.0.0",
   "private": true,
   "description": "The website's playground: write a bot in Monaco and run it against the emulator or a real token",
@@ -13,13 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@effect-ak/tg-bot": "workspace:^",
-    "@effect-ak/tg-bot-api": "workspace:^",
-    "@effect-ak/tg-bot-client": "workspace:^",
-    "@effect-ak/tg-bot-emulator": "workspace:^",
-    "@effect-ak/tg-bot-emulator-react": "workspace:^",
     "@monaco-editor/loader": "^1.7.0",
-    "monaco-editor": "^0.54.0"
+    "@tsgram/emulator": "workspace:^",
+    "@tsgram/emulator-react": "workspace:^",
+    "monaco-editor": "^0.54.0",
+    "tsgram": "workspace:^"
   },
   "devDependencies": {
     "@types/react": "catalog:",

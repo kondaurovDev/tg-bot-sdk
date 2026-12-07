@@ -3,7 +3,7 @@
  * `createBot()`; the home bot (`home.ts`) shows them in a menu, and a demo's
  * key is also its command (`/inspector`) and its deep link (`?start=inspector`).
  */
-import type { Bot } from "@effect-ak/tg-bot"
+import type { Bot } from "tsgram"
 
 import * as file from "./file"
 import * as inspector from "./inspector"

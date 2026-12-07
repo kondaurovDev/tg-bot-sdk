@@ -16,8 +16,8 @@ import type {
   Update,
   User,
   Widget
-} from "@effect-ak/tg-bot-api"
-import type { FileContent, TgBotClient } from "@effect-ak/tg-bot-client"
+} from "tsgram/api"
+import type { FileContent, TgBotClient } from "tsgram/client"
 
 export interface EmulatorOptions {
   /** Id of the single virtual chat. Default: `1`. */

@@ -3,7 +3,7 @@
  *
  *   pnpm polling menu     # or tictactoe | stream | file | inspector | home
  */
-import type { Bot } from "@effect-ak/tg-bot"
+import type { Bot } from "tsgram"
 
 import { loadConfig } from "../config"
 import { makeHomeBot } from "../bots/home"

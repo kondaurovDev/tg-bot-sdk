@@ -1,4 +1,4 @@
-# @effect-ak/tg-bot-emulator
+# @tsgram/emulator
 
 ## 1.14.1
 

@@ -3,7 +3,7 @@
  * The `TgBotClient` facade over the method table: dispatch, error
  * mapping, and file downloads backed by the upload store.
  */
-import type { Api } from "@effect-ak/tg-bot-api"
+import type { Api } from "tsgram/api"
 import {
   unwrapClientResult,
   type ClientResult,
@@ -13,7 +13,7 @@ import {
   type MethodInput,
   type TgBotClient,
   type TgFile
-} from "@effect-ak/tg-bot-client"
+} from "tsgram/client"
 
 import { EmulatorApiError } from "./errors"
 import type { EmulatorState } from "./state"

@@ -6,19 +6,22 @@
  * with no CDN. In `virtual` mode the bot talks to an in-memory emulator and
  * the worker forwards its chat events; in `real` mode, to the Bot API.
  */
-import * as botSdk from "@effect-ak/tg-bot"
-import type { Bot, BotInstance } from "@effect-ak/tg-bot"
-import * as apiSdk from "@effect-ak/tg-bot-api"
-import * as clientSdk from "@effect-ak/tg-bot-client"
-import { makeTgBotEmulator, type TgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { makeTgBotEmulator, type TgBotEmulator } from "@tsgram/emulator"
+import * as botSdk from "tsgram"
+import type { Bot, BotInstance } from "tsgram"
+import * as apiSdk from "tsgram/api"
+import * as clientSdk from "tsgram/client"
 
 import type { LogLevel, WorkerCommand, WorkerEvent } from "./protocol"
-import { rewriteSdkImports, SDK_GLOBAL } from "./sdk-imports"
+import { LEGACY_SDK_IMPORTS, rewriteSdkImports, SDK_GLOBAL } from "./sdk-imports"
 
 const sdkModules: Record<string, unknown> = {
-  "@effect-ak/tg-bot": botSdk,
-  "@effect-ak/tg-bot-api": apiSdk,
-  "@effect-ak/tg-bot-client": clientSdk
+  tsgram: botSdk,
+  "tsgram/api": apiSdk,
+  "tsgram/client": clientSdk
+}
+for (const [legacy, current] of Object.entries(LEGACY_SDK_IMPORTS)) {
+  sdkModules[legacy] = sdkModules[current]
 }
 Reflect.set(globalThis, SDK_GLOBAL, sdkModules)
 

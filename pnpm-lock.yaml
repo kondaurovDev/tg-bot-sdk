@@ -241,17 +241,11 @@ importers:
 
   apps/example:
     dependencies:
-      '@effect-ak/tg-bot':
+      tsgram:
         specifier: workspace:*
-        version: link:../../packages/bot
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:*
-        version: link:../../packages/api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:*
-        version: link:../../packages/client
+        version: link:../../packages/tsgram
     devDependencies:
-      '@effect-ak/tg-bot-emulator':
+      '@tsgram/emulator':
         specifier: workspace:*
         version: link:../../packages/emulator
       typescript:
@@ -269,24 +263,15 @@ importers:
       '@astrojs/starlight':
         specifier: ^0.43.1
         version: 0.43.1(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.0.2)
-      '@effect-ak/tg-bot':
-        specifier: workspace:^
-        version: link:../../packages/bot
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:^
-        version: link:../../packages/api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:^
-        version: link:../../packages/client
-      '@effect-ak/tg-bot-emulator':
-        specifier: workspace:^
-        version: link:../../packages/emulator
-      '@effect-ak/tg-bot-playground':
-        specifier: workspace:^
-        version: link:../../packages/playground
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tsgram/emulator':
+        specifier: workspace:^
+        version: link:../../packages/emulator
+      '@tsgram/playground':
+        specifier: workspace:^
+        version: link:../../packages/playground
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -302,6 +287,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      tsgram:
+        specifier: workspace:^
+        version: link:../../packages/tsgram
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -309,71 +297,31 @@ importers:
         specifier: 'catalog:'
         version: 4.166.0(@types/node@26.6.6)(vitest@5.1.1(@types/node@26.6.6)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
 
-  packages/api:
-    devDependencies:
-      '@types/he':
-        specifier: ^1.2.3
-        version: 1.2.3
-      he:
-        specifier: ^2.0.0
-        version: 2.0.0
-      node-html-parser:
-        specifier: ^9.0.7
-        version: 9.0.7
-
-  packages/bot:
-    dependencies:
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:^
-        version: link:../api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:^
-        version: link:../client
-
-  packages/client:
-    dependencies:
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:^
-        version: link:../api
-
   packages/e2e:
     dependencies:
-      '@effect-ak/tg-bot-api':
+      tsgram:
         specifier: workspace:^
-        version: link:../api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:^
-        version: link:../client
+        version: link:../tsgram
     devDependencies:
-      '@effect-ak/tg-bot-emulator':
+      '@tsgram/emulator':
         specifier: workspace:^
         version: link:../emulator
 
   packages/emulator:
     dependencies:
-      '@effect-ak/tg-bot-api':
+      tsgram:
         specifier: workspace:^
-        version: link:../api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:^
-        version: link:../client
-    devDependencies:
-      '@effect-ak/tg-bot':
-        specifier: workspace:^
-        version: link:../bot
+        version: link:../tsgram
 
   packages/emulator-react:
     dependencies:
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:^
-        version: link:../api
-      '@effect-ak/tg-bot-emulator':
+      '@tsgram/emulator':
         specifier: workspace:^
         version: link:../emulator
-    devDependencies:
-      '@effect-ak/tg-bot':
+      tsgram:
         specifier: workspace:^
-        version: link:../bot
+        version: link:../tsgram
+    devDependencies:
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -398,27 +346,21 @@ importers:
 
   packages/playground:
     dependencies:
-      '@effect-ak/tg-bot':
-        specifier: workspace:^
-        version: link:../bot
-      '@effect-ak/tg-bot-api':
-        specifier: workspace:^
-        version: link:../api
-      '@effect-ak/tg-bot-client':
-        specifier: workspace:^
-        version: link:../client
-      '@effect-ak/tg-bot-emulator':
-        specifier: workspace:^
-        version: link:../emulator
-      '@effect-ak/tg-bot-emulator-react':
-        specifier: workspace:^
-        version: link:../emulator-react
       '@monaco-editor/loader':
         specifier: ^1.7.0
         version: 1.7.0
+      '@tsgram/emulator':
+        specifier: workspace:^
+        version: link:../emulator
+      '@tsgram/emulator-react':
+        specifier: workspace:^
+        version: link:../emulator-react
       monaco-editor:
         specifier: ^0.54.0
         version: 0.54.0
+      tsgram:
+        specifier: workspace:^
+        version: link:../tsgram
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -432,6 +374,18 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+
+  packages/tsgram:
+    devDependencies:
+      '@types/he':
+        specifier: ^1.2.3
+        version: 1.2.3
+      he:
+        specifier: ^2.0.0
+        version: 2.0.0
+      node-html-parser:
+        specifier: ^9.0.7
+        version: 9.0.7
 
 packages:
 

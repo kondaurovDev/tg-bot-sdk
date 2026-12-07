@@ -1,5 +1,5 @@
 {
-  "name": "@effect-ak/tg-bot-emulator-react",
+  "name": "@tsgram/emulator-react",
   "version": "0.0.0",
   "private": true,
   "description": "React chat UI for the in-memory Telegram Bot API emulator: a Telegram-like chat that talks to your bot",
@@ -50,11 +50,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@effect-ak/tg-bot-api": "workspace:^",
-    "@effect-ak/tg-bot-emulator": "workspace:^"
+    "@tsgram/emulator": "workspace:^",
+    "tsgram": "workspace:^"
   },
   "devDependencies": {
-    "@effect-ak/tg-bot": "workspace:^",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/react": "catalog:",

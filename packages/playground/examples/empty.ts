@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // The smallest possible bot. Edit the reply and just wait a moment —
 // the playground recompiles and restarts it automatically.

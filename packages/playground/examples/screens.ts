@@ -1,4 +1,4 @@
-import { createBot, defineScreens } from "@effect-ak/tg-bot"
+import { createBot, defineScreens } from "tsgram"
 
 // defineScreens: inline-keyboard navigation described as data.
 // Tapping a button edits the SAME message in place; the "‹ Back"

@@ -13,7 +13,7 @@ import type {
   ReplyKeyboardMarkup,
   Update,
   User
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "./errors"
 import type { EmulatorDraft, EmulatorEvent, WidgetRequestOutcome } from "./types"

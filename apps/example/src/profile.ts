@@ -9,17 +9,17 @@
  * and a new upload on every deploy would pile up photos. To replace it,
  * remove the current one in @BotFather and deploy again.
  */
-import type { TgBotClient } from "@effect-ak/tg-bot-client"
-import type { BotCommand } from "@effect-ak/tg-bot-api"
+import type { TgBotClient } from "tsgram/client"
+import type { BotCommand } from "tsgram/api"
 
 import { GITHUB_URL, HOME_COMMAND_LIST } from "./bots/home"
 
 export const BOT_PROFILE = {
   /** Profile page and shared links, up to 120 characters. */
-  short_description: "Live demo of @effect-ak/tg-bot, a type-safe Telegram bot SDK for TypeScript.",
+  short_description: "Live demo of tsgram, a type-safe Telegram bot SDK for TypeScript.",
   /** The empty chat, up to 512 characters. */
   description: [
-    "I'm the live demo of @effect-ak/tg-bot, a type-safe Telegram bot SDK for TypeScript.",
+    "I'm the live demo of tsgram, a type-safe Telegram bot SDK for TypeScript.",
     "",
     "Send /demo and pick one: tic-tac-toe in a widget, a reply streamed like an AI assistant, inline-keyboard screens, a file built in memory, the raw JSON of any message. /id tells a chat its ID. Type @ and my name in any chat to share a code snippet.",
     "",

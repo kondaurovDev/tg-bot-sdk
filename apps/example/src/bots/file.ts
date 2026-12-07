@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 export const description = "Turns any text message into a .txt file"
 

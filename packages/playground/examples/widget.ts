@@ -1,4 +1,4 @@
-import { BotResponse, createBot } from "@effect-ak/tg-bot"
+import { BotResponse, createBot } from "tsgram"
 
 // An HTML widget (Bot API 10.4): tic-tac-toe drawn inside the message. A tap
 // sends a request to the bot (TelegramWidget.request); the bot plays its move,

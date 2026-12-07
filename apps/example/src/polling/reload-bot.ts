@@ -1,4 +1,4 @@
-import { runBot } from "@effect-ak/tg-bot"
+import { runBot } from "tsgram"
 
 import { loadConfig } from "../config"
 

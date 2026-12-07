@@ -1,8 +1,8 @@
 /*
  * The playground's own styles, prefixed `pg-`. The chat brings its styles
- * from @effect-ak/tg-bot-emulator-react.
+ * from @tsgram/emulator-react.
  */
-@import "@effect-ak/tg-bot-emulator-react/styles.css";
+@import "@tsgram/emulator-react/styles.css";
 
 .pg-root {
   --pg-text: #1f2937;

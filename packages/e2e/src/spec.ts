@@ -48,7 +48,7 @@ export interface BotApiSpec {
 
 export const isInterface = (decl: SpecDecl): decl is SpecInterface => "fields" in decl
 
-/** Where codegen writes the spec (`pnpm --filter @effect-ak/tg-bot-api gen`). */
+/** Where codegen writes the spec (`pnpm --filter tsgram gen`). */
 const specPath = fileURLToPath(
   new URL("../../../apps/website/public/bot-api.json", import.meta.url)
 )
@@ -66,9 +66,7 @@ const isBotApiSpec = (value: unknown): value is BotApiSpec =>
 
 export const loadBotApiSpec = (): BotApiSpec => {
   if (!existsSync(specPath)) {
-    throw new Error(
-      `${specPath} is missing: generate it with "pnpm --filter @effect-ak/tg-bot-api gen"`
-    )
+    throw new Error(`${specPath} is missing: generate it with "pnpm --filter tsgram gen"`)
   }
   const spec: unknown = JSON.parse(readFileSync(specPath, "utf8"))
   if (!isBotApiSpec(spec)) throw new Error(`${specPath} is not a Bot API spec`)

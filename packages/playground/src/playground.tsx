@@ -5,12 +5,7 @@
  * token (chatting in Telegram). Edits are saved per example and restart
  * the bot once they compile.
  */
-import {
-  Chat,
-  PhoneFrame,
-  type ChatPortEvent,
-  type EmulatorPort
-} from "@effect-ak/tg-bot-emulator-react"
+import { Chat, PhoneFrame, type ChatPortEvent, type EmulatorPort } from "@tsgram/emulator-react"
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent } from "react"
 
 import { createBotRunner } from "./bot-runner"

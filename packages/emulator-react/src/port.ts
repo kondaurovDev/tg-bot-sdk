@@ -4,7 +4,7 @@
  * emulator may run in the same thread (`createEmulatorPort`) or in a Web
  * Worker behind `postMessage` — the chat cannot tell the difference.
  */
-import type { EmulatorEvent, TgBotEmulator, WidgetRequestOutcome } from "@effect-ak/tg-bot-emulator"
+import type { EmulatorEvent, TgBotEmulator, WidgetRequestOutcome } from "@tsgram/emulator"
 
 export type ChatPortEvent =
   | EmulatorEvent

@@ -16,7 +16,7 @@ import type {
   SendStickerInput,
   SendVideoInput,
   SendVoiceInput
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "../errors"
 import { captionFields, isFileContent, outgoingBase } from "../outgoing"

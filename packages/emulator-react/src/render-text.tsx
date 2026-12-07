@@ -3,7 +3,7 @@
  * A message's text with its entities, the media label, the reply quote.
  * Entities that overlap an earlier one are dropped: the outermost range wins.
  */
-import type { Message, MessageEntity } from "@effect-ak/tg-bot-api"
+import type { Message, MessageEntity } from "tsgram/api"
 import type { ReactNode } from "react"
 
 /** What tapping inside a message does: a command, a callback button, a copy button. */

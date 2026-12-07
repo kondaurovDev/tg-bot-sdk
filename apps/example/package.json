@@ -13,12 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@effect-ak/tg-bot": "workspace:*",
-    "@effect-ak/tg-bot-api": "workspace:*",
-    "@effect-ak/tg-bot-client": "workspace:*"
+    "tsgram": "workspace:*"
   },
   "devDependencies": {
-    "@effect-ak/tg-bot-emulator": "workspace:*",
+    "@tsgram/emulator": "workspace:*",
     "typescript": "catalog:",
     "wrangler": "catalog:"
   }

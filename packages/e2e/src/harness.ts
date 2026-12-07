@@ -5,8 +5,8 @@
  */
 import { appendFileSync } from "node:fs"
 
-import type { Api } from "@effect-ak/tg-bot-api"
-import { TgBotClientError, type MethodInput, type TgBotClient } from "@effect-ak/tg-bot-client"
+import type { Api } from "tsgram/api"
+import { TgBotClientError, type MethodInput, type TgBotClient } from "tsgram/client"
 
 import { knownDrift } from "./known-drift"
 import type { BotApiSpec } from "./spec"

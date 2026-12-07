@@ -12,8 +12,8 @@ import type {
   Message,
   ReactionType,
   RichBlock
-} from "@effect-ak/tg-bot-api"
-import type { FileContent } from "@effect-ak/tg-bot-client"
+} from "tsgram/api"
+import type { FileContent } from "tsgram/client"
 
 import { isInlineKeyboard } from "./outgoing"
 import type { EmulatorState } from "./state"

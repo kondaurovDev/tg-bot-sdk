@@ -14,7 +14,7 @@ import type {
   SendSharedWidgetInput,
   SendWidgetInput,
   Widget
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "../errors"
 import { captionFields, outgoingBase } from "../outgoing"

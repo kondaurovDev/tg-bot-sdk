@@ -147,7 +147,7 @@ describe("inline mode", () => {
 
 describe("bot handles user-side updates end to end", () => {
   it("a real bot reacts to message_reaction and edited_message", async () => {
-    const { createBot } = await import("@effect-ak/tg-bot")
+    const { createBot } = await import("tsgram")
     const emulator = makeTgBotEmulator()
 
     const instance = await createBot()

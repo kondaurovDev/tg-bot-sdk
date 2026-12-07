@@ -1,5 +1,5 @@
 /**
- * Live demo of @effect-ak/tg-bot on Cloudflare Workers.
+ * Live demo of tsgram on Cloudflare Workers.
  *
  * One Telegram bot account, several demo bots inside. The home bot
  * (`bots/home.ts`) handles /start, /source, /install, /features and the /demo
@@ -11,15 +11,10 @@
  *   GET  /setup   — registers the webhook once (protected by the same secret)
  *   GET  /        — health check
  */
-import {
-  extractUpdate,
-  parseWebhookRequest,
-  resolveChatId,
-  SECRET_TOKEN_HEADER
-} from "@effect-ak/tg-bot"
-import { makeTgBotClient } from "@effect-ak/tg-bot-client"
-import type { WebhookHandler } from "@effect-ak/tg-bot"
-import type { Update } from "@effect-ak/tg-bot-api"
+import { extractUpdate, parseWebhookRequest, resolveChatId, SECRET_TOKEN_HEADER } from "tsgram"
+import { makeTgBotClient } from "tsgram/client"
+import type { WebhookHandler } from "tsgram"
+import type { Update } from "tsgram/api"
 
 import { makeHomeBot, isHomeUpdate, SOURCE_URL } from "./bots/home"
 import { applyBotProfile } from "./profile"

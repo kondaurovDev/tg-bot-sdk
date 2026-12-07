@@ -3,7 +3,7 @@
  * Photos shown as images and documents as a file you can save. The bytes
  * come through the port (`getFile`), which the chat hands down here.
  */
-import type { Document, PhotoSize } from "@effect-ak/tg-bot-api"
+import type { Document, PhotoSize } from "tsgram/api"
 import { useContext, useEffect, useState } from "react"
 
 import { ChatServicesContext } from "./chat-services"

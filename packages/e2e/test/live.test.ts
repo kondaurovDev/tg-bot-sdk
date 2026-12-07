@@ -12,8 +12,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
-import type { ChatMember } from "@effect-ak/tg-bot-api"
-import { makeTgBotClient } from "@effect-ak/tg-bot-client"
+import type { ChatMember } from "tsgram/api"
+import { makeTgBotClient } from "tsgram/client"
 
 import { makeHarness, type Harness } from "../src/harness"
 import { makePng } from "../src/png"

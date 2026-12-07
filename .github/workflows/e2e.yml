@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - packages/api/input/**
+      - packages/tsgram/input/**
       - packages/e2e/**
       - .github/workflows/e2e.yml
   workflow_dispatch:
@@ -45,13 +45,13 @@ jobs:
       # and what it depends on, not the website.
       - name: Build
         run: |
-          pnpm --filter @effect-ak/tg-bot-api gen
-          pnpm --filter "@effect-ak/tg-bot-e2e^..." build
+          pnpm --filter tsgram gen
+          pnpm --filter "@tsgram/e2e^..." build
 
       # The demo bot: the run leaves its webhook alone and removes what it
       # sets. The report goes to the job summary and quotes no response.
       - name: Run against Telegram
-        run: pnpm --filter @effect-ak/tg-bot-e2e e2e
+        run: pnpm --filter @tsgram/e2e e2e
         env:
           bot_token: ${{ secrets.DEMO_BOT_TOKEN }}
           # A secret is masked in this public log; a variable is not, and works too

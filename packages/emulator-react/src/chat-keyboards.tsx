@@ -3,7 +3,7 @@
  * What sits around the composer, as in Telegram: the Menu button with the
  * bot's commands (`set_my_commands`) and the reply keyboard the bot set.
  */
-import type { BotCommand, InlineQueryResult, ReplyKeyboardMarkup } from "@effect-ak/tg-bot-api"
+import type { BotCommand, InlineQueryResult, ReplyKeyboardMarkup } from "tsgram/api"
 import { useEffect, useRef, useState } from "react"
 
 export interface CommandsMenuProps {

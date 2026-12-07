@@ -5,14 +5,9 @@
  * (`?start=inspector`) or from the /demo menu. The active demo is stored per
  * chat via `ModeStore` — KV on Cloudflare, an in-memory Map for local polling.
  */
-import { BotResponse, createBot } from "@effect-ak/tg-bot"
-import type { BotContext } from "@effect-ak/tg-bot"
-import type {
-  InlineQueryResultArticle,
-  InputRichBlock,
-  Message,
-  Update
-} from "@effect-ak/tg-bot-api"
+import { BotResponse, createBot } from "tsgram"
+import type { BotContext } from "tsgram"
+import type { InlineQueryResultArticle, InputRichBlock, Message, Update } from "tsgram/api"
 
 import { escapeHtml } from "./html"
 import { demos, DEFAULT_DEMO } from "./registry"
@@ -23,7 +18,7 @@ export interface ModeStore {
 }
 
 export const GITHUB_URL = "https://github.com/kondaurovDev/tg-bot-sdk"
-export const NPM_URL = "https://www.npmjs.com/package/@effect-ak/tg-bot"
+export const NPM_URL = "https://www.npmjs.com/package/tsgram"
 export const DOCS_URL = "https://tg-bot-sdk.website"
 export const SOURCE_URL = `${GITHUB_URL}/tree/main/apps/example/src/bots`
 
@@ -63,7 +58,7 @@ export const isHomeUpdate = (update: Update): boolean => {
 // --- texts -------------------------------------------------------------------
 
 const startMessage = `
-Welcome! I'm the demo bot for <b>@effect-ak/tg-bot</b> — a type-safe Telegram bot SDK for TypeScript.
+Welcome! I'm the demo bot for <b>tsgram</b> — a type-safe Telegram bot SDK for TypeScript.
 
 I run on Cloudflare Workers via webhooks. Several demo bots live inside me — pick one and just talk to it:
 ${Object.entries(demos)
@@ -96,10 +91,10 @@ export const idMessage = (message: Message): string =>
 const installMessage = `
 Quick Start:
 
-<code>npm install @effect-ak/tg-bot</code>
+<code>npm install tsgram</code>
 
-<pre language="typescript">import { createBot } from "@effect-ak/tg-bot"
-import type { BotContext } from "@effect-ak/tg-bot"
+<pre language="typescript">import { createBot } from "tsgram"
+import type { BotContext } from "tsgram"
 
 const handler = createBot()
   .onMessage(({ command }) =&gt; [
@@ -121,7 +116,7 @@ const cell = (text: string, is_header = false) => ({
 })
 
 export const featuresBlocks: InputRichBlock[] = [
-  { type: "heading", size: 2, text: "@effect-ak/tg-bot" },
+  { type: "heading", size: 2, text: "tsgram" },
   {
     type: "paragraph",
     text: [
@@ -264,7 +259,7 @@ export const snippetResults = (query: string): InlineQueryResultArticle[] => {
     title: s.title,
     description: s.description,
     input_message_content: {
-      message_text: `<b>${s.title}</b> · @effect-ak/tg-bot\n<pre language="typescript">${escapeHtml(s.code)}</pre>`,
+      message_text: `<b>${s.title}</b> · tsgram\n<pre language="typescript">${escapeHtml(s.code)}</pre>`,
       parse_mode: "HTML"
     }
   }))

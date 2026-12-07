@@ -18,7 +18,7 @@ import type {
   SetMySettingsInput,
   SetMyShortDescriptionInput,
   UserProfilePhotos
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import type { BotSettings, EmulatorState } from "../state"
 import { storeFile } from "./media"

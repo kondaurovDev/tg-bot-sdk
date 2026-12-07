@@ -3,7 +3,7 @@
  * What message content needs from the chat around it: files through the
  * port, widget requests, the clipboard notice. `<Chat>` provides it.
  */
-import type { WidgetRequestOutcome } from "@effect-ak/tg-bot-emulator"
+import type { WidgetRequestOutcome } from "@tsgram/emulator"
 import { createContext } from "react"
 
 import type { ChatFile } from "./port"

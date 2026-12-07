@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest"
 
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
+import { makeTgBotEmulator } from "@tsgram/emulator"
 
 import { makeHarness } from "../src/harness"
 import { makePng } from "../src/png"

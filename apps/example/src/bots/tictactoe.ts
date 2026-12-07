@@ -11,8 +11,8 @@
  * the bot — cheating only cheats yourself; a game between two people would
  * keep the board on the server.
  */
-import { BotResponse, createBot } from "@effect-ak/tg-bot"
-import type { ClientErrorReason } from "@effect-ak/tg-bot-client"
+import { BotResponse, createBot } from "tsgram"
+import type { ClientErrorReason } from "tsgram/client"
 
 export const description =
   "Tic-tac-toe against the bot, played inside an HTML widget (Bot API 10.4)"

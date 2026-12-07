@@ -3,7 +3,7 @@
  * Assembles one emulator instance: identities, state, the Bot API
  * method table, the `TgBotClient` facade, and the user-side controls.
  */
-import type { Chat, Update, User } from "@effect-ak/tg-bot-api"
+import type { Chat, Update, User } from "tsgram/api"
 
 import { chatMethods } from "./api/chat"
 import { draftMethods } from "./api/drafts"

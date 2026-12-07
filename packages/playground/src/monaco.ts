@@ -7,17 +7,20 @@
 import type * as MonacoApi from "monaco-editor"
 import type { editor, languages } from "monaco-editor"
 
-// Vite imports the built declarations as strings
-import botTypes from "@effect-ak/tg-bot/dist/index.d.ts?raw"
-import apiTypes from "@effect-ak/tg-bot-api/dist/index.d.ts?raw"
-import clientTypes from "@effect-ak/tg-bot-client/dist/index.d.ts?raw"
+import { sdkTypeLibs } from "./sdk-types"
+
+// Vite imports the built declarations as strings: the three entry points of
+// `tsgram` and the chunks they share, whose file names change with the build
+const sdkDeclarations = import.meta.glob<string>("../../tsgram/dist/*.d.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true
+})
 
 type Monaco = typeof MonacoApi
 
 // The same version as the `monaco-editor` dependency, which is only its types
 const MONACO_CDN = "https://cdn.jsdelivr.net/npm/monaco-editor@0.54.0/min/vs"
-
-const declareModule = (name: string, dts: string) => `declare module "${name}" {\n${dts}\n}`
 
 export interface CodeEditor {
   monaco: Monaco
@@ -45,9 +48,7 @@ export const createCodeEditor = async (container: HTMLElement): Promise<CodeEdit
     strict: true,
     skipLibCheck: true
   })
-  ts.typescriptDefaults.addExtraLib(declareModule("@effect-ak/tg-bot-api", apiTypes))
-  ts.typescriptDefaults.addExtraLib(declareModule("@effect-ak/tg-bot-client", clientTypes))
-  ts.typescriptDefaults.addExtraLib(declareModule("@effect-ak/tg-bot", botTypes))
+  for (const lib of sdkTypeLibs(sdkDeclarations)) ts.typescriptDefaults.addExtraLib(lib)
 
   const model = monaco.editor.createModel("", "typescript")
   const view = monaco.editor.create(container, {

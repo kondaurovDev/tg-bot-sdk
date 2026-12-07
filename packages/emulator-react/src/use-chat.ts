@@ -4,13 +4,8 @@
  * draft, reactions, and whether the bot is busy. `useChat` is what `<Chat>`
  * renders from; a custom UI can use it alone.
  */
-import type {
-  BotCommand,
-  InlineQueryResult,
-  Message,
-  ReplyKeyboardMarkup
-} from "@effect-ak/tg-bot-api"
-import type { EmulatorDraft } from "@effect-ak/tg-bot-emulator"
+import type { BotCommand, InlineQueryResult, Message, ReplyKeyboardMarkup } from "tsgram/api"
+import type { EmulatorDraft } from "@tsgram/emulator"
 import { useEffect, useMemo, useReducer, useRef } from "react"
 
 import type { ChatPortEvent, EmulatorPort, UserFile } from "./port"

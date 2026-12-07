@@ -10,7 +10,7 @@ import type {
   RichMessage,
   RichMessageButton,
   RichText
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 import { Fragment, type ReactNode } from "react"
 
 import type { RenderHandlers } from "./render-text"

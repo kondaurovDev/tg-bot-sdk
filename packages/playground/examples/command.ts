@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // Guarded handlers run top to bottom — the first match wins,
 // so the plain-text handler at the end is the fallback.

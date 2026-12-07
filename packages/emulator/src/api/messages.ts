@@ -12,7 +12,7 @@ import type {
   ForwardMessageInput,
   Message,
   SendMessageInput
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "../errors"
 import { captionFields, isInlineKeyboard, outgoingBase } from "../outgoing"

@@ -1,0 +1,82 @@
+{
+  "name": "tsgram",
+  "version": "1.14.1",
+  "description": "Telegram bots in TypeScript: a bot framework, an HTTP client and the Bot API types in one package with zero dependencies",
+  "keywords": [
+    "bot",
+    "bot-api",
+    "bot-framework",
+    "cloudflare-workers",
+    "fetch",
+    "http-client",
+    "long-polling",
+    "mini-app",
+    "serverless",
+    "telegram",
+    "telegram-bot",
+    "telegram-bot-api",
+    "telegram-mini-apps",
+    "telegram-web-app",
+    "types",
+    "typescript",
+    "webhook",
+    "zero-dependency"
+  ],
+  "homepage": "https://tg-bot-sdk.website",
+  "bugs": {
+    "url": "https://github.com/kondaurovDev/tg-bot-sdk/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Aleksandr Kondaurov",
+    "email": "kondaurov.dev@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kondaurovDev/tg-bot-sdk",
+    "directory": "packages/tsgram"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.cjs",
+    "dist/*.d.ts"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.cjs"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js",
+      "require": "./dist/api.cjs"
+    },
+    "./dist/*": "./dist/*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc",
+    "gen": "pnpm run gen:bot:api && pnpm run gen:webapp:api",
+    "gen:refresh": "CODEGEN_REFRESH=true pnpm run gen",
+    "gen:bot:api": "MODULE_NAME=bot_api tsx ./codegen/main.ts",
+    "gen:webapp:api": "MODULE_NAME=webapp tsx ./codegen/main.ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/he": "^1.2.3",
+    "he": "^2.0.0",
+    "node-html-parser": "^9.0.7"
+  }
+}

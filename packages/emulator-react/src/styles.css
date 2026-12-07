@@ -1,5 +1,5 @@
 /*
- * @effect-ak/tg-bot-emulator-react — the chat's styles. Every class is
+ * @tsgram/emulator-react — the chat's styles. Every class is
  * prefixed `tgc-`; colors are custom properties on `.tgc-chat` and
  * `.tgc-phone`, so a page restyles the chat by overriding them.
  */

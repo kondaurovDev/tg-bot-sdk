@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // ctx.stream sends the reply the way AI bots do (Bot API 9.3+):
 // a "Thinking…" placeholder, then an animated draft that grows with

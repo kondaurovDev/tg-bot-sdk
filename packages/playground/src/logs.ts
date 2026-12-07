@@ -3,7 +3,7 @@
  * The console's entries and the per-run counters, folded from worker
  * events by a reducer.
  */
-import type { Update } from "@effect-ak/tg-bot-api"
+import type { Update } from "tsgram/api"
 
 import type { HandleStatus, LogLevel, WorkerEvent } from "./protocol"
 

@@ -246,7 +246,7 @@ describe("tapButton", () => {
 
 describe("integration with bot.run()", () => {
   it("runs a real bot loop end to end: command, reply, button tap, edit", async () => {
-    const { createBot } = await import("@effect-ak/tg-bot")
+    const { createBot } = await import("tsgram")
     const emulator = makeTgBotEmulator()
 
     const instance = await createBot()
@@ -289,7 +289,7 @@ const silentLogger = {
 
 describe("ctx.stream integration", () => {
   it("streams drafts and finalizes through a real bot loop", async () => {
-    const { createBot } = await import("@effect-ak/tg-bot")
+    const { createBot } = await import("tsgram")
     const emulator = makeTgBotEmulator()
 
     const instance = await createBot()

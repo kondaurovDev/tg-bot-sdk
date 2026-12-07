@@ -4,7 +4,7 @@
  * history, streamed draft, typing indicator, the message menu, and the
  * composer with replies and attachments.
  */
-import type { InlineKeyboardButton, Message } from "@effect-ak/tg-bot-api"
+import type { InlineKeyboardButton, Message } from "tsgram/api"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { CommandsMenu, InlineResults, ReplyKeyboard } from "./chat-keyboards"

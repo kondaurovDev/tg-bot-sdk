@@ -3,8 +3,8 @@
  * silently when the SDK changes, and each test doubles as an example of
  * testing a bot without a token.
  */
-import { makeTgBotEmulator } from "@effect-ak/tg-bot-emulator"
-import type { Bot } from "@effect-ak/tg-bot"
+import { makeTgBotEmulator } from "@tsgram/emulator"
+import type { Bot } from "tsgram"
 import { readFileSync } from "node:fs"
 import { deflateSync } from "node:zlib"
 import { describe, expect, it } from "vitest"

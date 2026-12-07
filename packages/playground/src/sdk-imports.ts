@@ -8,6 +8,17 @@
 export const SDK_GLOBAL = "__TG_BOT_SDK__"
 
 /**
+ * What the SDK's entry points were called before 2.0, when they were three
+ * packages. Code a visitor saved or shared back then still imports these,
+ * so the editor and the worker know both names.
+ */
+export const LEGACY_SDK_IMPORTS: Readonly<Record<string, string>> = {
+  "@effect-ak/tg-bot": "tsgram",
+  "@effect-ak/tg-bot-client": "tsgram/client",
+  "@effect-ak/tg-bot-api": "tsgram/api"
+}
+
+/**
  * Rewrite `import … from "<package>"` for the given packages into reads
  * of `globalThis.__TG_BOT_SDK__["<package>"]`. Other imports stay.
  */

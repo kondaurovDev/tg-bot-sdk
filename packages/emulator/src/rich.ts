@@ -6,13 +6,7 @@
  * parser used for `parse_mode: "HTML"` — inline tags become RichText
  * spans, `<pre>` and `<blockquote>` become their own blocks.
  */
-import type {
-  InputRichMessage,
-  MessageEntity,
-  RichBlock,
-  RichMessage,
-  RichText
-} from "@effect-ak/tg-bot-api"
+import type { InputRichMessage, MessageEntity, RichBlock, RichMessage, RichText } from "tsgram/api"
 
 import { parseHtmlText } from "./html"
 

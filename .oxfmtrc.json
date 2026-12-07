@@ -2,5 +2,11 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": false,
   "trailingComma": "none",
-  "ignorePatterns": ["**/dist", "docs/.astro", "packages/api/input", "**/CHANGELOG.md", ".vscode"]
+  "ignorePatterns": [
+    "**/dist",
+    "docs/.astro",
+    "packages/tsgram/input",
+    "**/CHANGELOG.md",
+    ".vscode"
+  ]
 }

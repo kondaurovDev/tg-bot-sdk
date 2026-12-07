@@ -4,7 +4,7 @@
  * then the final message. The answers are fixed — no model behind it — and
  * picked by a keyword in your question.
  */
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 export const description =
   "Answers like an AI assistant: “Thinking…”, then the reply streams in word by word (fixed answers, no LLM)"
@@ -17,7 +17,7 @@ interface Answer {
 export const ANSWERS: readonly Answer[] = [
   {
     match: /install|start|setup|begin/i,
-    text: 'Install the package with npm install @effect-ak/tg-bot, then build a bot with createBot(): register handlers such as .command("/start", …) and call .run({ bot_token }) for long polling or .webhook({ bot_token, secret_token }) for a webhook. That is the whole setup — no framework, no runtime dependencies.'
+    text: 'Install the package with npm install tsgram, then build a bot with createBot(): register handlers such as .command("/start", …) and call .run({ bot_token }) for long polling or .webhook({ bot_token, secret_token }) for a webhook. That is the whole setup — no framework, no runtime dependencies.'
   },
   {
     match: /webhook|worker|cloudflare|deploy/i,
@@ -29,7 +29,7 @@ export const ANSWERS: readonly Answer[] = [
   },
   {
     match: /test|emulator|mock/i,
-    text: "Bots built with this SDK can be tested without a token or network: @effect-ak/tg-bot-emulator is an in-memory Bot API. Pass emulator.client to bot.run(), then act as the user with sendMessage, tapButton or widgetRequest, and assert on what the bot sent."
+    text: "Bots built with this SDK can be tested without a token or network: @tsgram/emulator is an in-memory Bot API. Pass emulator.client to bot.run(), then act as the user with sendMessage, tapButton or widgetRequest, and assert on what the bot sent."
   },
   {
     match: /stream|ai|llm|draft|typing/i,

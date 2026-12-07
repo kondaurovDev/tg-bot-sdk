@@ -2,8 +2,8 @@
  * @module protocol
  * The messages between the page and the bot worker.
  */
-import type { Update } from "@effect-ak/tg-bot-api"
-import type { EmulatorEvent, WidgetRequestOutcome } from "@effect-ak/tg-bot-emulator"
+import type { Update } from "tsgram/api"
+import type { EmulatorEvent, WidgetRequestOutcome } from "@tsgram/emulator"
 
 export type PlaygroundMode = "virtual" | "real"
 

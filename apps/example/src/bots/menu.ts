@@ -1,4 +1,4 @@
-import { createBot, defineScreens } from "@effect-ak/tg-bot"
+import { createBot, defineScreens } from "tsgram"
 
 export const description =
   "Inline-keyboard UI declared as data: one message rewritten in place as you tap"

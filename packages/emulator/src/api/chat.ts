@@ -10,7 +10,7 @@ import type {
   ReactionType,
   SendChatActionInput,
   SetMessageReactionInput
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "../errors"
 import type { EmulatorState } from "../state"

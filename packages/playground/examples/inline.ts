@@ -1,4 +1,4 @@
-import { createBot } from "@effect-ak/tg-bot"
+import { createBot } from "tsgram"
 
 // Inline mode: in any chat, the user types the bot's @username and a query;
 // the bot answers with results, and the one the user taps is sent to the chat

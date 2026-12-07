@@ -9,7 +9,7 @@ import type {
   SendMessageDraftInput,
   SendRichMessageDraftInput,
   SendRichMessageInput
-} from "@effect-ak/tg-bot-api"
+} from "tsgram/api"
 
 import { EmulatorApiError } from "../errors"
 import { outgoingBase } from "../outgoing"

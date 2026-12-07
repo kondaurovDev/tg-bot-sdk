@@ -4,7 +4,7 @@
  * restart must cancel in-flight polling, or the Bot API answers 409) and
  * returns a new `EmulatorPort` over it: the chat sees a new chat per run.
  */
-import type { ChatPortEvent, EmulatorPort } from "@effect-ak/tg-bot-emulator-react"
+import type { ChatPortEvent, EmulatorPort } from "@tsgram/emulator-react"
 
 import type { PlaygroundMode, WorkerCommand, WorkerEvent } from "./protocol"
 

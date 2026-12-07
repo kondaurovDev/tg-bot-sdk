@@ -170,7 +170,7 @@ describe("widget requests", () => {
   })
 
   it("round-trips through a real bot: the answer reaches the widget, the state changes", async () => {
-    const { createBot } = await import("@effect-ak/tg-bot")
+    const { createBot } = await import("tsgram")
     const emulator = makeTgBotEmulator()
     const instance = await createBot()
       .onWidgetQuery(({ data }) => [
@@ -192,7 +192,7 @@ describe("widget requests", () => {
   })
 
   it("a handler that does not answer gets an empty answer sent for it", async () => {
-    const { createBot } = await import("@effect-ak/tg-bot")
+    const { createBot } = await import("tsgram")
     const emulator = makeTgBotEmulator()
     const instance = await createBot()
       .onWidgetQuery(({ fallback }) => [fallback(({ ctx }) => ctx.reply("noted"))])

@@ -38,7 +38,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build packages
-        run: pnpm --filter @effect-ak/tg-bot-api gen && pnpm --filter "./packages/**" build
+        run: pnpm --filter tsgram gen && pnpm --filter "./packages/**" build
 
       - name: Deploy Worker
         id: deploy

@@ -5,7 +5,7 @@
  * become {@link MessageEntity} ranges (offsets in UTF-16 code units).
  * Unknown tags are kept as literal text instead of failing the request.
  */
-import type { MessageEntity } from "@effect-ak/tg-bot-api"
+import type { MessageEntity } from "tsgram/api"
 
 export interface ParsedText {
   text: string

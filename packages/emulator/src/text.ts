@@ -2,7 +2,7 @@
  * @module text
  * Outgoing-text helpers: command entity detection and parse mode handling.
  */
-import type { MessageEntity } from "@effect-ak/tg-bot-api"
+import type { MessageEntity } from "tsgram/api"
 
 import { parseHtmlText } from "./html"
 

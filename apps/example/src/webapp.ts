@@ -1,4 +1,4 @@
-import type { WebApp } from "@effect-ak/tg-bot-api"
+import type { WebApp } from "tsgram/api"
 
 interface Telegram {
   WebApp: WebApp

@@ -1,5 +1,5 @@
-import { makeTgBotClient } from "@effect-ak/tg-bot-client"
-import { runBot } from "@effect-ak/tg-bot"
+import { makeTgBotClient } from "tsgram/client"
+import { runBot } from "tsgram"
 import { loadConfig } from "../config"
 
 const config = await loadConfig()
