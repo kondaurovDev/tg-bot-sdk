@@ -14,6 +14,7 @@ then the one file of what you are checking:
 | ------------------------------------------------------------------- | -------------------------------- |
 | a page of the site (docs, the landing): how it looks, how it reacts | [`pages.md`](pages.md)           |
 | the playground: the smoke test, a bug step by step, the editor      | [`playground.md`](playground.md) |
+| the whole site: what is wrong or weak, a pass over every section    | [`review.md`](review.md)         |
 | a long press, a double tap, a tap outside an element                | [`touches.md`](touches.md)       |
 
 ## Before
