@@ -1,5 +1,5 @@
 /**
- * @module chat-menu
+ * @module menu
  * The message menu, as in Telegram's desktop client: a row of reactions,
  * then Reply, Copy Text and Delete. A press outside or Escape closes it.
  */

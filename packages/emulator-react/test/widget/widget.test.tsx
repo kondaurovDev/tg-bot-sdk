@@ -3,9 +3,9 @@ import { makeTgBotEmulator } from "@tsgram/emulator"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { Chat } from "~/chat"
-import { createEmulatorPort } from "~/port"
-import { readFrameMessage, widgetDocument } from "~/widget-frame"
+import { Chat } from "~/chat/chat"
+import { createEmulatorPort } from "~/state/port"
+import { readFrameMessage, widgetDocument } from "~/widget/document"
 
 const silentLogger = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} }
 const running: { stop(): void }[] = []

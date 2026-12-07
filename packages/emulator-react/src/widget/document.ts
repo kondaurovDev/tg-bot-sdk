@@ -1,19 +1,16 @@
 /**
- * @module widget-frame
- * HTML widgets (Bot API 10.4) in a sandboxed iframe: its own opaque
- * origin, no network (a Content-Security-Policy), and `window.TelegramWidget`
- * — a shim of the runtime Telegram apps provide — talking to the chat over
- * `postMessage`. `request()` reaches the bot through the port; a change of
- * the widget's state arrives as `chatDataChanged` / `publicDataChanged`.
+ * @module document
+ * The widget's iframe document: no network (a Content-Security-Policy), the
+ * default styles, and `window.TelegramWidget` — a shim of the runtime
+ * Telegram apps provide — talking to the chat over `postMessage`.
+ * `request()` reaches the bot through the port; a change of the widget's
+ * state arrives as `chatDataChanged` / `publicDataChanged`.
  *
  * What the shim leaves out: the wallet (always `null`), previews and
  * forwards, haptics (no-ops), background requests and rate limits, and the
  * profile's sanitizing of HTML and CSS — the browser renders what it gets.
  */
-import type { Widget } from "tsgram/api"
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
-
-import { ChatServicesContext, type ChatTheme } from "./chat-services"
+import type { ChatTheme } from "../state/services"
 
 /** The palette of an incoming bubble, under the keys of Mini Apps' themeParams. */
 export const WIDGET_THEMES: Readonly<Record<ChatTheme, Readonly<Record<string, string>>>> = {
@@ -52,10 +49,6 @@ export const WIDGET_THEMES: Readonly<Record<ChatTheme, Readonly<Record<string, s
     bottom_bar_bg_color: "#17212b"
   }
 }
-
-const MIN_HEIGHT = 50
-const MAX_HEIGHT = 600
-const clampHeight = (height: number) => Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, height))
 
 export interface WidgetInit {
   colorScheme: ChatTheme
@@ -208,7 +201,7 @@ export const widgetDocument = (html: string, init: WidgetInit): string => {
   ].join("")
 }
 
-type FrameMessage =
+export type FrameMessage =
   | { type: "size"; height: number }
   | { type: "ready" }
   | { type: "request"; id: number; data: string }
@@ -232,127 +225,4 @@ export const readFrameMessage = (data: unknown): FrameMessage | undefined => {
   if (type === "copy" && typeof text === "string") return { type, text }
   if (type === "open" && typeof text === "string") return { type, url: text }
   return undefined
-}
-
-export interface WidgetFrameProps {
-  message_id: number
-  widget: Widget
-  viewer?: { id: number; first_name: string }
-}
-
-export const WidgetFrame = ({
-  message_id,
-  widget,
-  viewer = { id: 1, first_name: "You" }
-}: WidgetFrameProps) => {
-  const services = useContext(ChatServicesContext)
-  const frame = useRef<HTMLIFrameElement>(null)
-  const [height, setHeight] = useState(() => clampHeight(widget.height || 120))
-  const [ready, setReady] = useState(false)
-
-  // The document is built once per code: state changes go in by message
-  const initial = useRef(widget)
-  const theme = services?.theme ?? "light"
-  const initialTheme = useRef(theme)
-  const srcDoc = useMemo(
-    () =>
-      widgetDocument(widget.html, {
-        colorScheme: initialTheme.current,
-        chatData: initial.current.chat_data ?? null,
-        publicData: initial.current.public_data ?? null,
-        viewer
-      }),
-    // Only the code: the viewer and the first state are read once
-    [widget.html]
-  )
-
-  const toFrame = (message: Record<string, unknown>) =>
-    frame.current?.contentWindow?.postMessage({ __tgWidgetHost: true, ...message }, "*")
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow) return
-      const message = readFrameMessage(event.data)
-      if (!message) return
-      switch (message.type) {
-        case "size":
-          // A fixed height from sendWidget wins over the content's
-          if (!widget.height) setHeight(clampHeight(message.height))
-          setReady(true)
-          break
-        case "ready":
-          setReady(true)
-          break
-        case "request": {
-          const answer = (outcome: Record<string, unknown>) =>
-            toFrame({ type: "answer", id: message.id, ...outcome })
-          if (!services) {
-            answer({ ok: false, code: "NOT_ALLOWED" })
-            break
-          }
-          services.widgetRequest(message_id, message.data).then(
-            (outcome) =>
-              answer(
-                outcome.ok
-                  ? { ok: true, result: outcome.result }
-                  : { ok: false, code: outcome.code }
-              ),
-            () => answer({ ok: false, code: "FAILED" })
-          )
-          break
-        }
-        case "copy":
-          services?.copy(message.text)
-          break
-        case "open":
-          if (message.url.startsWith("https://")) window.open(message.url, "_blank", "noopener")
-          break
-      }
-    }
-    window.addEventListener("message", onMessage)
-    return () => window.removeEventListener("message", onMessage)
-  }, [services, message_id, widget.height])
-
-  // The chat's theme changed: the widget redraws with the new palette
-  const firstTheme = useRef(true)
-  useEffect(() => {
-    if (firstTheme.current) {
-      firstTheme.current = false
-      return
-    }
-    toFrame({ type: "theme", colorScheme: theme, theme: WIDGET_THEMES[theme] })
-  }, [theme])
-
-  // The bot changed the state: tell the running widget
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    toFrame({
-      type: "data",
-      chatData: widget.chat_data ?? null,
-      publicData: widget.public_data ?? null
-    })
-  }, [widget.chat_data, widget.public_data])
-
-  return (
-    <div
-      className="tgc-widget"
-      data-testid="widget"
-      data-ready={String(ready)}
-      data-chat-data={widget.chat_data ?? ""}
-      style={widget.width ? { width: Math.max(200, widget.width) } : undefined}
-    >
-      <iframe
-        ref={frame}
-        className="tgc-widget-frame"
-        title="Widget"
-        sandbox="allow-scripts"
-        srcDoc={srcDoc}
-        style={{ height }}
-      />
-    </div>
-  )
 }

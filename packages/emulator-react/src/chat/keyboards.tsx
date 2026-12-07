@@ -1,5 +1,5 @@
 /**
- * @module chat-keyboards
+ * @module keyboards
  * What sits around the composer, as in Telegram: the Menu button with the
  * bot's commands (`set_my_commands`) and the reply keyboard the bot set.
  */

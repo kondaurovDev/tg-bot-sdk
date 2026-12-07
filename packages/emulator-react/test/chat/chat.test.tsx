@@ -3,8 +3,8 @@ import { makeTgBotEmulator } from "@tsgram/emulator"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { Chat } from "~/chat"
-import { createEmulatorPort, type ChatPortEvent } from "~/port"
+import { Chat } from "~/chat/chat"
+import { createEmulatorPort, type ChatPortEvent } from "~/state/port"
 
 const silentLogger = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} }
 
@@ -258,7 +258,7 @@ describe("createEmulatorPort", () => {
 
 describe("chatReducer", () => {
   it("ends the typing indicator when the bot's message arrives", async () => {
-    const { chatReducer, initialChatState } = await import("~/use-chat")
+    const { chatReducer, initialChatState } = await import("~/state/reducer")
     const typing = chatReducer(initialChatState, { type: "chat_action", action: "typing" })
     const message = {
       message_id: 1,

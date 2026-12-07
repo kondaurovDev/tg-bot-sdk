@@ -1,23 +1,27 @@
 /**
- * @module chat-media
+ * @module media
  * Photos shown as images and documents as a file you can save. The bytes
  * come through the port (`getFile`), which the chat hands down here.
  */
 import type { Document, PhotoSize } from "tsgram/api"
 import { useContext, useEffect, useState } from "react"
 
-import { ChatServicesContext } from "./chat-services"
-import type { ChatFile } from "./port"
+import type { ChatFile } from "../state/port"
+import { ChatServicesContext } from "../state/services"
 
 const toBlob = (file: ChatFile, type?: string) =>
   new Blob([file.bytes], type === undefined ? {} : { type })
 
-const formatSize = (bytes: number) =>
-  bytes < 1024
-    ? `${bytes} B`
-    : bytes < 1024 * 1024
-      ? `${(bytes / 1024).toFixed(1)} KB`
-      : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+const formatSize = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+const sizeLabel = (document: Document, error: boolean) => {
+  if (error) return "not available"
+  return document.file_size === undefined ? "file" : formatSize(document.file_size)
+}
 
 export const ChatPhoto = ({ photo }: { photo: readonly PhotoSize[] }) => {
   const getFile = useContext(ChatServicesContext)?.getFile
@@ -81,13 +85,7 @@ export const ChatDocument = ({ document }: { document: Document }) => {
       <span className="tgc-document-icon">{error ? "!" : "↓"}</span>
       <span className="tgc-document-text">
         <span className="tgc-document-name">{name}</span>
-        <span className="tgc-document-size">
-          {error
-            ? "not available"
-            : document.file_size === undefined
-              ? "file"
-              : formatSize(document.file_size)}
-        </span>
+        <span className="tgc-document-size">{sizeLabel(document, error)}</span>
       </span>
     </button>
   )

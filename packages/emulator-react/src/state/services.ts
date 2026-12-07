@@ -1,5 +1,5 @@
 /**
- * @module chat-services
+ * @module services
  * What message content needs from the chat around it: files through the
  * port, widget requests, the clipboard notice. `<Chat>` provides it.
  */

@@ -1,5 +1,5 @@
 /**
- * @module render-text
+ * @module text
  * A message's text with its entities, the media label, the reply quote.
  * Entities that overlap an earlier one are dropped: the outermost range wins.
  */

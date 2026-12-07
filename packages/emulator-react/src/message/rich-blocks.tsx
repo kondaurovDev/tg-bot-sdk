@@ -1,129 +1,19 @@
 /**
- * @module render-rich
- * Rich messages (Bot API 10.1+) as React elements: blocks, the recursive
- * RichText inside them, and buttons. Media blocks are named, not shown.
+ * @module rich-blocks
+ * Rich messages (Bot API 10.1+) as React elements: the blocks, with the
+ * RichText inside them drawn by `rich-text`. Media blocks are named, not shown.
  */
 import type {
   RichBlock,
   RichBlockListItem,
   RichBlockTable,
   RichMessage,
-  RichMessageButton,
   RichText
 } from "tsgram/api"
 import { Fragment, type ReactNode } from "react"
 
-import type { RenderHandlers } from "./render-text"
-
-const link = (href: string, inner: ReactNode) => (
-  <a href={href} target="_blank" rel="noopener" className="tgc-link">
-    {inner}
-  </a>
-)
-
-export const renderRichText = (text: RichText | undefined, h: RenderHandlers): ReactNode => {
-  if (text === undefined) return null
-  if (typeof text === "string") return text
-  if (Array.isArray(text)) {
-    return text.map((part, i) => <Fragment key={i}>{renderRichText(part, h)}</Fragment>)
-  }
-  switch (text.type) {
-    case "bold":
-      return <strong>{renderRichText(text.text, h)}</strong>
-    case "italic":
-      return <em>{renderRichText(text.text, h)}</em>
-    case "underline":
-      return <u>{renderRichText(text.text, h)}</u>
-    case "strikethrough":
-      return <s>{renderRichText(text.text, h)}</s>
-    case "spoiler":
-      return <span className="tgc-spoiler">{renderRichText(text.text, h)}</span>
-    case "code":
-      return <code className="tgc-code">{renderRichText(text.text, h)}</code>
-    case "marked":
-      return <mark>{renderRichText(text.text, h)}</mark>
-    case "subscript":
-      return <sub>{renderRichText(text.text, h)}</sub>
-    case "superscript":
-      return <sup>{renderRichText(text.text, h)}</sup>
-    case "url":
-      return link(text.url, renderRichText(text.text, h))
-    case "email_address":
-      return link(`mailto:${text.email_address}`, renderRichText(text.text, h))
-    case "phone_number":
-      return link(`tel:${text.phone_number}`, renderRichText(text.text, h))
-    case "bot_command":
-      return (
-        <button
-          type="button"
-          className="tgc-command"
-          data-command={text.bot_command}
-          onClick={() => h.command(text.bot_command)}
-        >
-          {renderRichText(text.text, h)}
-        </button>
-      )
-    case "date_time":
-      return <span className="tgc-datetime">{renderRichText(text.text, h)}</span>
-    case "button":
-      return <RichButton button={text.button} h={h} />
-    case "custom_emoji":
-      return text.alternative_text
-    case "mathematical_expression":
-      return <code className="tgc-code">{text.expression}</code>
-    case "anchor":
-      return null
-    case "mention":
-    case "hashtag":
-    case "cashtag":
-      return <span className="tgc-entity">{renderRichText(text.text, h)}</span>
-    default:
-      // text_mention, references, anchors links, card numbers, TON addresses
-      return renderRichText(text.text, h)
-  }
-}
-
-const RichButton = ({ button, h }: { button: RichMessageButton; h: RenderHandlers }) => {
-  const className = `tgc-rich-btn${button.style ? ` tgc-rich-btn-${button.style}` : ""}`
-  const label = renderRichText(button.text, h)
-  if (button.url) {
-    return (
-      <a href={button.url} target="_blank" rel="noopener" className={className}>
-        {label}
-      </a>
-    )
-  }
-  const { callback_data, copy_text } = button
-  if (callback_data) {
-    return (
-      <button
-        type="button"
-        className={className}
-        data-callback={callback_data}
-        onClick={() => h.callback(callback_data)}
-      >
-        {label}
-      </button>
-    )
-  }
-  if (copy_text) {
-    return (
-      <button
-        type="button"
-        className={className}
-        data-copy={copy_text.text}
-        onClick={() => h.copy(copy_text.text)}
-      >
-        {label}
-      </button>
-    )
-  }
-  return (
-    <button type="button" className={className} disabled>
-      {label}
-    </button>
-  )
-}
+import { renderRichText, RichButton } from "./rich-text"
+import type { RenderHandlers } from "./text"
 
 const ListItem = ({ item, h }: { item: RichBlockListItem; h: RenderHandlers }) => (
   <li>
