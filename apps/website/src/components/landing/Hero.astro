@@ -435,6 +435,15 @@ const defaultInstall = heroTabs[0].install
     border-radius: 0;
   }
 
+  /* Without hover, Expressive Code keeps its copy button always on, over the
+     first line of the code; the snippet is a showcase, the install line above
+     has its own copy button */
+  @media (hover: none) {
+    .code-panel :global(.expressive-code .copy) {
+      display: none;
+    }
+  }
+
   .hero-stats {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
