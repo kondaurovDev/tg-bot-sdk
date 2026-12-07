@@ -152,157 +152,207 @@ const GO = "g:"
 const BACK = "b:"
 const ACTION = "a:"
 
+/** Everything `defineScreens` resolved from its arguments, for the functions below. */
+interface Setup<K extends string> {
+  readonly screens: { readonly [P in K]: Screen<K> }
+  readonly options: ScreensOptions<K>
+  readonly isId: (id: string) => id is K
+  readonly start: K
+  readonly prefix: string
+  readonly backLabel: string | false
+}
+
+// --- navigation stack (only with a store) ------------------------------------
+
+const readStack = async <K extends string>(
+  setup: Setup<K>,
+  chatId: number | undefined
+): Promise<K[]> => {
+  const { store } = setup.options
+  if (!store || chatId === undefined) return []
+  return ((await store.get(chatId)) ?? []).filter(setup.isId)
+}
+
+const writeStack = async <K extends string>(
+  setup: Setup<K>,
+  chatId: number | undefined,
+  stack: K[]
+): Promise<void> => {
+  const { store, max_stack = 20 } = setup.options
+  if (store && chatId !== undefined) await store.set(chatId, stack.slice(-max_stack))
+}
+
+/** Where Back from `id` leads: top of the stack, or the static parent. */
+const backTargetOf = <K extends string>(
+  setup: Setup<K>,
+  id: K,
+  stack: readonly K[]
+): K | undefined => (setup.options.store ? stack[stack.length - 1] : setup.screens[id].parent)
+
+// --- rendering ---------------------------------------------------------------
+
+/** The screen's rows, Back, then the footer; action buttons are numbered across all of them. */
+const keyboardOf = <K extends string>(
+  setup: Setup<K>,
+  id: K,
+  buttons: ScreenButtons<K> | undefined,
+  backTo: K | undefined
+): InlineKeyboardButton[][] => {
+  const { prefix, backLabel } = setup
+  let index = 0
+  const toButton = (b: ScreenButton<K>): InlineKeyboardButton => {
+    const position = index++
+    if ("next" in b) return { text: b.label, callback_data: `${prefix}${GO}${id}:${b.next}` }
+    if ("url" in b) return { text: b.label, url: b.url }
+    return { text: b.label, callback_data: `${prefix}${ACTION}${id}:${position}` }
+  }
+  const own = toRows(buttons).map((row) => row.map(toButton))
+  const back =
+    backLabel !== false && backTo !== undefined
+      ? [[{ text: backLabel, callback_data: `${prefix}${BACK}${id}` }]]
+      : []
+  const footer = toRows(setup.options.footer).map((row) => row.map(toButton))
+  return [...own, ...back, ...footer]
+}
+
+const renderWithBack = async <K extends string>(
+  setup: Setup<K>,
+  id: K,
+  input: ScreenInput,
+  backTo: K | undefined
+): Promise<RenderedScreen> => {
+  const screen = setup.screens[id]
+  const [text, buttons] = await Promise.all([
+    resolve(screen.text, input),
+    resolve(screen.buttons, input)
+  ])
+  const parse_mode = screen.parse_mode ?? setup.options.parse_mode
+  return {
+    text,
+    reply_markup: { inline_keyboard: keyboardOf(setup, id, buttons, backTo) },
+    ...(parse_mode ? { parse_mode } : {})
+  }
+}
+
+const markupOf = (rendered: RenderedScreen) => ({
+  reply_markup: rendered.reply_markup,
+  ...(rendered.parse_mode ? { parse_mode: rendered.parse_mode } : {})
+})
+
+// --- entry points ------------------------------------------------------------
+
+const openScreen =
+  <K extends string>(setup: Setup<K>, id: K) =>
+  async (input: HandlerInput<Message>): Promise<BotResponse> => {
+    await writeStack(setup, chatIdOf(input), [])
+    const rendered = await renderWithBack(setup, id, input, undefined)
+    await setup.options.onEnter?.(id, input)
+    return input.ctx.reply(rendered.text, markupOf(rendered))
+  }
+
+const showScreen = async <K extends string>(
+  setup: Setup<K>,
+  id: K,
+  input: HandlerInput<CallbackQuery>,
+  stack: K[]
+): Promise<BotResponse> => {
+  const rendered = await renderWithBack(setup, id, input, backTargetOf(setup, id, stack))
+  await setup.options.onEnter?.(id, input)
+  return input.ctx.editMessageText(rendered.text, markupOf(rendered))
+}
+
+// --- taps --------------------------------------------------------------------
+
+const goTo = async <K extends string>(
+  setup: Setup<K>,
+  input: HandlerInput<CallbackQuery>,
+  args: string
+): Promise<BotResponse> => {
+  const [from, to] = args.split(":")
+  if (!to || !setup.isId(to)) return showScreen(setup, setup.start, input, [])
+  const chatId = chatIdOf(input)
+  const stack = await readStack(setup, chatId)
+  if (from && setup.isId(from) && from !== to) stack.push(from)
+  await writeStack(setup, chatId, stack)
+  return showScreen(setup, to, input, stack)
+}
+
+const goBack = async <K extends string>(
+  setup: Setup<K>,
+  input: HandlerInput<CallbackQuery>,
+  current: string
+): Promise<BotResponse> => {
+  const chatId = chatIdOf(input)
+  const stack = await readStack(setup, chatId)
+  const target = setup.isId(current) ? backTargetOf(setup, current, stack) : undefined
+  const popped = stack.slice(0, -1)
+  await writeStack(setup, chatId, popped)
+  return showScreen(setup, target ?? setup.start, input, popped)
+}
+
+const runAction = async <K extends string>(
+  setup: Setup<K>,
+  input: HandlerInput<CallbackQuery>,
+  args: string
+): Promise<HandlerResult> => {
+  const [screenId, indexRaw] = args.split(":")
+  const index = Number(indexRaw)
+  if (screenId && setup.isId(screenId) && Number.isInteger(index)) {
+    const buttons = await resolve(setup.screens[screenId].buttons, input)
+    const all = [...toRows(buttons).flat(), ...toRows(setup.options.footer).flat()]
+    const button = all[index]
+    if (button && "action" in button) return button.action(input)
+  }
+  return input.ctx.answerCallbackQuery()
+}
+
+const onCallback =
+  <K extends string>(setup: Setup<K>) =>
+  async (input: HandlerInput<CallbackQuery>): Promise<HandlerResult> => {
+    // The guard in `callbackHandlers` matched on `data`, so it is present here.
+    const data = (input.payload.data ?? "").slice(setup.prefix.length)
+    if (data.startsWith(GO)) return goTo(setup, input, data.slice(GO.length))
+    if (data.startsWith(BACK)) return goBack(setup, input, data.slice(BACK.length))
+    if (data.startsWith(ACTION)) return runAction(setup, input, data.slice(ACTION.length))
+    return showScreen(setup, setup.start, input, [])
+  }
+
 export function defineScreens<K extends string>(
   screens: { readonly [P in K]: Screen<NoInfer<K>> },
   options: ScreensOptions<NoInfer<K>> = {}
 ): Screens<K> {
   const isId = (id: string): id is K => Object.prototype.hasOwnProperty.call(screens, id)
-
   const ids = Object.keys(screens).filter(isId)
   const [first] = ids
   if (first === undefined) throw new Error("defineScreens: at least one screen is required")
 
-  const start = options.start ?? first
-  const prefix = options.prefix ?? "s:"
-  const backLabel = options.back === undefined ? "‹ Back" : options.back
+  const setup: Setup<K> = {
+    screens,
+    options,
+    isId,
+    start: options.start ?? first,
+    prefix: options.prefix ?? "s:",
+    backLabel: options.back === undefined ? "‹ Back" : options.back
+  }
   const command = options.command === undefined ? "/start" : options.command
-  const maxStack = options.max_stack ?? 20
-  const store = options.store
-
-  // --- navigation stack (only with a store) ---------------------------------
-
-  const readStack = async (chatId: number | undefined): Promise<K[]> =>
-    store && chatId !== undefined ? ((await store.get(chatId)) ?? []).filter(isId) : []
-
-  const writeStack = async (chatId: number | undefined, stack: K[]): Promise<void> => {
-    if (store && chatId !== undefined) await store.set(chatId, stack.slice(-maxStack))
-  }
-
-  // --- rendering ------------------------------------------------------------
-
-  const renderWithBack = async (
-    id: K,
-    input: ScreenInput,
-    backTo: K | undefined
-  ): Promise<RenderedScreen> => {
-    const screen = screens[id]
-    const [text, buttons] = await Promise.all([
-      resolve(screen.text, input),
-      resolve(screen.buttons, input)
-    ])
-
-    const rows: InlineKeyboardButton[][] = []
-    const toButton = (b: ScreenButton<K>, index: number): InlineKeyboardButton => {
-      if ("next" in b) return { text: b.label, callback_data: `${prefix}${GO}${id}:${b.next}` }
-      if ("url" in b) return { text: b.label, url: b.url }
-      return { text: b.label, callback_data: `${prefix}${ACTION}${id}:${index}` }
-    }
-
-    let index = 0
-    for (const row of toRows(buttons)) {
-      rows.push(row.map((b) => toButton(b, index++)))
-    }
-    if (backLabel !== false && backTo !== undefined) {
-      rows.push([{ text: backLabel, callback_data: `${prefix}${BACK}${id}` }])
-    }
-    for (const row of toRows(options.footer)) {
-      rows.push(row.map((b) => toButton(b, index++)))
-    }
-
-    const parse_mode = screen.parse_mode ?? options.parse_mode
-    return {
-      text,
-      reply_markup: { inline_keyboard: rows },
-      ...(parse_mode ? { parse_mode } : {})
-    }
-  }
-
-  const render = (id: K, input: ScreenInput) => renderWithBack(id, input, screens[id].parent)
-
-  /** Where Back from `id` leads: top of the stack, or the static parent. */
-  const backTargetOf = (id: K, stack: readonly K[]): K | undefined =>
-    store ? stack[stack.length - 1] : screens[id].parent
-
-  // --- entry points ---------------------------------------------------------
-
-  const enter = (id: K, input: ScreenInput) => options.onEnter?.(id, input)
-
-  const open =
-    (id: K) =>
-    async (input: HandlerInput<Message>): Promise<BotResponse> => {
-      await writeStack(chatIdOf(input), [])
-      const rendered = await renderWithBack(id, input, undefined)
-      await enter(id, input)
-      return input.ctx.reply(rendered.text, {
-        reply_markup: rendered.reply_markup,
-        ...(rendered.parse_mode ? { parse_mode: rendered.parse_mode } : {})
-      })
-    }
-
-  const show = async (
-    id: K,
-    input: HandlerInput<CallbackQuery>,
-    stack: K[]
-  ): Promise<BotResponse> => {
-    const rendered = await renderWithBack(id, input, backTargetOf(id, stack))
-    await enter(id, input)
-    return input.ctx.editMessageText(rendered.text, {
-      reply_markup: rendered.reply_markup,
-      ...(rendered.parse_mode ? { parse_mode: rendered.parse_mode } : {})
-    })
-  }
-
-  const onCallback = async (input: HandlerInput<CallbackQuery>): Promise<HandlerResult> => {
-    // The guard in `callbackHandlers` matched on `data`, so it is present here.
-    const data = (input.payload.data ?? "").slice(prefix.length)
-    const chatId = chatIdOf(input)
-
-    if (data.startsWith(GO)) {
-      const [from, to] = data.slice(GO.length).split(":")
-      if (!to || !isId(to)) return show(start, input, [])
-      const stack = await readStack(chatId)
-      if (from && isId(from) && from !== to) stack.push(from)
-      await writeStack(chatId, stack)
-      return show(to, input, stack)
-    }
-
-    if (data.startsWith(BACK)) {
-      const current = data.slice(BACK.length)
-      const stack = await readStack(chatId)
-      const target = isId(current) ? backTargetOf(current, stack) : undefined
-      const popped = stack.slice(0, -1)
-      await writeStack(chatId, popped)
-      return show(target ?? start, input, popped)
-    }
-
-    if (data.startsWith(ACTION)) {
-      const [screenId, indexRaw] = data.slice(ACTION.length).split(":")
-      const index = Number(indexRaw)
-      if (screenId && isId(screenId) && Number.isInteger(index)) {
-        const buttons = await resolve(screens[screenId].buttons, input)
-        const all = [...toRows(buttons).flat(), ...toRows(options.footer).flat()]
-        const button = all[index]
-        if (button && "action" in button) return button.action(input)
-      }
-      return input.ctx.answerCallbackQuery()
-    }
-
-    return show(start, input, [])
-  }
+  const open = (id: K) => openScreen(setup, id)
 
   const messageHandlers: GuardedHandler<Message>[] =
-    command === false ? [] : [{ match: ({ ctx }) => ctx.command === command, handle: open(start) }]
-
+    command === false
+      ? []
+      : [{ match: ({ ctx }) => ctx.command === command, handle: open(setup.start) }]
   const callbackHandlers: GuardedHandler<CallbackQuery>[] = [
-    { match: ({ payload }) => payload.data?.startsWith(prefix) ?? false, handle: onCallback }
+    {
+      match: ({ payload }) => payload.data?.startsWith(setup.prefix) ?? false,
+      handle: onCallback(setup)
+    }
   ]
-
   const plugin = (bot: Bot): Bot => bot.onMessage(messageHandlers).onCallbackQuery(callbackHandlers)
 
   return Object.assign(plugin, {
     ids,
-    start,
-    render,
+    start: setup.start,
+    render: (id: K, input: ScreenInput) => renderWithBack(setup, id, input, screens[id].parent),
     open,
     messageHandlers,
     callbackHandlers

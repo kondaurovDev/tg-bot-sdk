@@ -82,14 +82,12 @@ export const runBot = async (input: RunBotInput): Promise<BotInstance> => {
         if (input.onUpdate) {
           for (const u of updates) input.onUpdate(u)
         }
-        const result = await handleUpdates(
-          updates,
-          behavior,
+        const result = await handleUpdates(updates, behavior, {
           client,
           settings,
           log,
-          input.onHandleResult
-        )
+          onHandleResult: input.onHandleResult
+        })
 
         if (updates.length > 0 && !result.hasErrors) {
           await fetcher.commit()
@@ -232,10 +230,12 @@ export const createWebhook = (config: WebhookBotConfig): WebhookHandler => {
     await handleUpdates(
       [update],
       { type: "single", ...handlers },
-      client,
-      settings,
-      log,
-      onHandleResult
+      {
+        client,
+        settings,
+        log,
+        onHandleResult
+      }
     )
   }
 

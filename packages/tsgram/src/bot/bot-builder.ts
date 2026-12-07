@@ -259,11 +259,13 @@ function appendGuards<K extends AvailableUpdateTypes>(
 export function createBot(): Bot {
   const table: GuardTable = {}
 
-  function register<K extends AvailableUpdateTypes>(
+  /** Registers the guards under their kind and hands the bot back, for chaining. */
+  function add<K extends AvailableUpdateTypes>(
     type: K,
     guards: GuardedHandler<UpdatePayload<K>>[]
-  ): void {
+  ): Bot {
     appendGuards(table, type, guards)
+    return bot
   }
 
   const bot: Bot = {
@@ -279,62 +281,36 @@ export function createBot(): Bot {
       return bot.onCallbackQuery(({ data }) => [data(pattern, handler)])
     },
 
-    onMessage(input) {
-      register("message", resolve(makeMessageHelpers, input))
-      return bot
-    },
+    onMessage: (input) => add("message", resolve(makeMessageHelpers, input)),
 
-    onEditedMessage(input) {
-      register("edited_message", resolve(makeGenericHelpers<Message>, input))
-      return bot
-    },
+    onEditedMessage: (input) => add("edited_message", resolve(makeGenericHelpers<Message>, input)),
 
-    onChannelPost(input) {
-      register("channel_post", resolve(makeGenericHelpers<Message>, input))
-      return bot
-    },
+    onChannelPost: (input) => add("channel_post", resolve(makeGenericHelpers<Message>, input)),
 
-    onEditedChannelPost(input) {
-      register("edited_channel_post", resolve(makeGenericHelpers<Message>, input))
-      return bot
-    },
+    onEditedChannelPost: (input) =>
+      add("edited_channel_post", resolve(makeGenericHelpers<Message>, input)),
 
-    onBusinessMessage(input) {
-      register("business_message", resolve(makeGenericHelpers<Message>, input))
-      return bot
-    },
+    onBusinessMessage: (input) =>
+      add("business_message", resolve(makeGenericHelpers<Message>, input)),
 
-    onEditedBusinessMessage(input) {
-      register("edited_business_message", resolve(makeGenericHelpers<Message>, input))
-      return bot
-    },
+    onEditedBusinessMessage: (input) =>
+      add("edited_business_message", resolve(makeGenericHelpers<Message>, input)),
 
-    onCallbackQuery(input) {
-      register("callback_query", resolve(makeCallbackQueryHelpers, input))
-      return bot
-    },
+    onCallbackQuery: (input) => add("callback_query", resolve(makeCallbackQueryHelpers, input)),
 
-    onInlineQuery(input) {
-      register("inline_query", resolve(makeInlineQueryHelpers, input))
-      return bot
-    },
+    onInlineQuery: (input) => add("inline_query", resolve(makeInlineQueryHelpers, input)),
 
-    onWidgetQuery(input) {
-      register("widget_query", resolve(makeWidgetQueryHelpers<WidgetQuery>, input))
-      return bot
-    },
+    onWidgetQuery: (input) =>
+      add("widget_query", resolve(makeWidgetQueryHelpers<WidgetQuery>, input)),
 
-    onSharedWidgetQuery(input) {
-      register("shared_widget_query", resolve(makeWidgetQueryHelpers<SharedWidgetQuery>, input))
-      return bot
-    },
+    onSharedWidgetQuery: (input) =>
+      add("shared_widget_query", resolve(makeWidgetQueryHelpers<SharedWidgetQuery>, input)),
 
     on<K extends AvailableUpdateTypes>(
       type: K,
       input: HandlerRegistration<UpdatePayload<K>, GenericHelpers<UpdatePayload<K>>>
     ) {
-      register(type, resolve(makeGenericHelpers<UpdatePayload<K>>, input))
-      return bot
+      return add(type, resolve(makeGenericHelpers<UpdatePayload<K>>, input))
     },
 
     use(plugin) {

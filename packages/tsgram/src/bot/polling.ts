@@ -23,8 +23,8 @@ export function makePollSettings(input: Partial<PollSettings>, log: BotLogger): 
   let batch_size = input.batch_size ?? 10
   let poll_timeout = input.poll_timeout ?? 10
   let max_empty_responses = input.max_empty_responses
-  let log_level = input.log_level ?? "info"
-  let on_error = input.on_error ?? "stop"
+  const log_level = input.log_level ?? "info"
+  const on_error = input.on_error ?? "stop"
 
   if (batch_size < 10 || batch_size > 100) {
     log.warn("Wrong batch_size, must be in [10..100], using 10 instead")

@@ -53,9 +53,7 @@ const run = (
       type: "single",
       [update === textUpdate ? "on_message" : "on_callback_query"]: { handle }
     } as unknown as BotBehavior,
-    makeClient(calls, refuse),
-    settings,
-    silentLogger
+    { client: makeClient(calls, refuse), settings, log: silentLogger }
   )
 
 describe("BotResponse.orElse", () => {

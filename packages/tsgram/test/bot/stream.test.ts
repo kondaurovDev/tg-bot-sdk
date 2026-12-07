@@ -33,7 +33,11 @@ const textUpdate = (text: string): Update =>
   }) as Update
 
 const runBehavior = async (behavior: BotBehavior, calls: Array<[string, any]>) =>
-  handleUpdates([textUpdate("go")], behavior, makeClient(calls), settings, silentLogger)
+  handleUpdates([textUpdate("go")], behavior, {
+    client: makeClient(calls),
+    settings,
+    log: silentLogger
+  })
 
 describe("ctx.stream", () => {
   it("sends a thinking draft, per-chunk drafts, and a final message", async () => {
@@ -116,9 +120,7 @@ describe("ctx.stream", () => {
         type: "single",
         on_message: { handle: ({ ctx }: any) => ctx.stream(chunks(), { interval_ms: 0 }) }
       } as unknown as BotBehavior,
-      makeClient(calls),
-      settings,
-      { ...silentLogger, warn }
+      { client: makeClient(calls), settings, log: { ...silentLogger, warn } }
     )
 
     expect(calls.at(-1)![0]).toBe("send_message")
