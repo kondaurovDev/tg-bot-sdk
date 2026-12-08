@@ -1,5 +1,11 @@
 # tsgram
 
+## 2.0.1
+
+### Patch Changes
+
+- 51e2c89: Internal restructuring: the source is laid out in folders by concept and split into small functions, now held by lint. The public API and behaviour are unchanged.
+
 ## 2.0.0
 
 ### Major Changes

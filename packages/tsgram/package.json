@@ -1,6 +1,6 @@
 {
   "name": "tsgram",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Telegram bots in TypeScript: a bot framework, an HTTP client and the Bot API types in one package with zero dependencies",
   "keywords": [
     "bot",

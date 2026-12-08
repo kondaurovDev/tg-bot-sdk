@@ -1,6 +1,6 @@
 {
   "name": "@tsgram/create",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create a Telegram bot in TypeScript with tsgram: long polling or a Cloudflare Worker, with a test on the emulator",
   "keywords": [
     "bot",
