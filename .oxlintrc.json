@@ -69,6 +69,124 @@
         "default-param-last": "error"
       }
     },
+    // What a package may import, by where the file sits. A later block replaces
+    // an earlier one for its files, so each repeats what still applies.
+    {
+      // Every package's runtime code
+      "files": ["packages/*/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(effect$|@effect/|~codegen/|~test/|(\\.\\./)+(test|codegen)/)",
+                "message": "Runtime code does not import Effect, codegen or the tests."
+              },
+              { "regex": "(^|/)apps/", "message": "A package does not import an app." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // tsgram: nothing from outside
+      "files": ["packages/tsgram/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(effect$|@effect/|~codegen/|~test/|(\\.\\./)+(test|codegen)/)",
+                "message": "Runtime code does not import Effect, codegen or the tests."
+              },
+              { "regex": "(^|/)apps/", "message": "A package does not import an app." },
+              {
+                "regex": "^[^.~]",
+                "message": "tsgram has no runtime dependencies: only its own modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // tsgram: api <- client <- bot
+      "files": ["packages/tsgram/src/client/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(effect$|@effect/|~codegen/|~test/|(\\.\\./)+(test|codegen)/)",
+                "message": "Runtime code does not import Effect, codegen or the tests."
+              },
+              { "regex": "(^|/)apps/", "message": "A package does not import an app." },
+              {
+                "regex": "^[^.~]",
+                "message": "tsgram has no runtime dependencies: only its own modules."
+              },
+              {
+                "regex": "^(\\.\\./)+bot(/|$)",
+                "message": "client does not import bot: api <- client <- bot."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // tsgram: api is the bottom layer
+      "files": ["packages/tsgram/src/api/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(effect$|@effect/|~codegen/|~test/|(\\.\\./)+(test|codegen)/)",
+                "message": "Runtime code does not import Effect, codegen or the tests."
+              },
+              { "regex": "(^|/)apps/", "message": "A package does not import an app." },
+              {
+                "regex": "^[^.~]",
+                "message": "tsgram has no runtime dependencies: only its own modules."
+              },
+              {
+                "regex": "^(\\.\\./)+(client|bot)(/|$)",
+                "message": "api imports neither client nor bot: api <- client <- bot."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The emulator stands on the types and the client, not on the framework
+      "files": ["packages/emulator/src/**", "packages/emulator-react/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "tsgram",
+                "message": "Only tsgram/api and tsgram/client here: the framework is for the tests."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^(effect$|@effect/|~codegen/|~test/|(\\.\\./)+(test|codegen)/)",
+                "message": "Runtime code does not import Effect, codegen or the tests."
+              },
+              { "regex": "(^|/)apps/", "message": "A package does not import an app." }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["**/test/**"],
       "rules": {
