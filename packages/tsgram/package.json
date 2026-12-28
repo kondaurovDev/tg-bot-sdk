@@ -77,6 +77,6 @@
   "devDependencies": {
     "@types/he": "^1.2.3",
     "he": "^2.0.0",
-    "node-html-parser": "^9.0.7"
+    "node-html-parser": "^9.0.23"
   }
 }

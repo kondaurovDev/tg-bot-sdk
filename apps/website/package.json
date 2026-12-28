@@ -12,14 +12,11 @@
   "devDependencies": {
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.1",
-    "@tailwindcss/vite": "^4.3.5",
     "@tsgram/emulator": "workspace:^",
     "@tsgram/playground": "workspace:^",
     "astro": "^7.4.13",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "sharp": "^0.35.5",
-    "tailwindcss": "^4.3.5",
     "tsgram": "workspace:^",
     "typescript": "catalog:",
     "wrangler": "catalog:"

@@ -1,12 +1,10 @@
 import { defineConfig } from "astro/config"
 import starlight from "@astrojs/starlight"
 import react from "@astrojs/react"
-import tailwindcss from "@tailwindcss/vite"
 
 export default defineConfig({
   site: "https://tg-bot-sdk.website",
   vite: {
-    plugins: [tailwindcss()],
     // The React renderer imports react-dom/client, which is CommonJS:
     // without pre-bundling the browser gets it raw and the island fails
     optimizeDeps: {

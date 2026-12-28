@@ -11,14 +11,18 @@ catalog:
   react: ^19.3.1
   react-dom: ^19.3.1
   typescript: ^7.0.2
-  wrangler: ^4.166.0
+  wrangler: ^4.177.0
 
 overrides:
-  dompurify: ^3.4.12
+  dompurify: ^3.5.0
   esbuild: ^0.28.1
   js-yaml@4: ^4.2.0
   # oxfmt pins 2.1.0 exactly, which has two critical advisories
   tinypool: ^2.1.2
+  # svgo 4.1.0 (astro's) is the latest and still asks for css-select 6, whose
+  # css-what 7 and domutils 3 have advisories fixed only in the next majors
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0
 
 allowBuilds:
   esbuild: true

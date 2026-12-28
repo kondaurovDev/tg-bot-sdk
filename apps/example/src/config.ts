@@ -1,8 +1,9 @@
-import { config } from "dotenv"
-
 export const loadConfig = () => {
-  const loadResult = config()
-  console.log("load .env", loadResult)
+  try {
+    process.loadEnvFile()
+  } catch {
+    // No .env file: the variables come from the shell
+  }
 
   const token = process.env.TOKEN
   const chatId = process.env.CHAT_ID
