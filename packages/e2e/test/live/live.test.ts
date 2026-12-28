@@ -300,8 +300,9 @@ describe.skipIf(!configured)("Bot API against the real Telegram", () => {
 
   step("forward and copy, one message and several", async () => {
     const quiet = { chat_id, from_chat_id: chat_id, disable_notification: true }
-    const first = keep(await h.call("send_message", { chat_id, text: "forward me" }))
-    const second = keep(await h.call("send_message", { chat_id, text: "and me" }))
+    const silent = { chat_id, disable_notification: true }
+    const first = keep(await h.call("send_message", { ...silent, text: "forward me" }))
+    const second = keep(await h.call("send_message", { ...silent, text: "and me" }))
     const message_ids = [first.message_id, second.message_id]
 
     keep(await h.call("forward_message", { ...quiet, message_id: first.message_id }))
@@ -323,6 +324,20 @@ describe.skipIf(!configured)("Bot API against the real Telegram", () => {
       expect(chat.pinned_message?.message_id).toBe(message_id)
     } finally {
       await h.call("unpin_chat_message", { chat_id, message_id })
+    }
+    // A pin leaves a service message ("… pinned a message") whose id no method returns.
+    // Ids grow, so it lies between the pinned message and the next one the run sends
+    const after = keep(
+      await h.call("send_message", { chat_id, text: "after the pin", disable_notification: true })
+    )
+    const between = Array.from(
+      { length: Math.min(after.message_id - message_id - 1, 100) },
+      (_, i) => message_id + 1 + i
+    )
+    if (between.length > 0) {
+      // Not part of the run: ids of a private chat are shared with the bot's other chats,
+      // so some of these are not in this one, and Telegram skips them
+      await h.client.executeSafe("delete_messages", { chat_id, message_ids: between })
     }
   })
 

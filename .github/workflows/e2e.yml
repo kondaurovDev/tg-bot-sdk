@@ -1,18 +1,9 @@
 name: E2E
 
 # Calls the real Bot API and validates every response against the spec the
-# types are generated from (packages/e2e). Daily, because Telegram changes
-# without a commit here; on a new docs snapshot, because that is a Bot API
-# update; and by hand.
+# types are generated from (packages/e2e). Only by hand: a run writes to a
+# real chat, and it is worth that when checking a Bot API update, not daily.
 on:
-  schedule:
-    - cron: "17 5 * * *"
-  push:
-    branches: [main]
-    paths:
-      - packages/tsgram/input/**
-      - packages/e2e/**
-      - .github/workflows/e2e.yml
   workflow_dispatch:
 
 permissions:

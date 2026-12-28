@@ -2,7 +2,6 @@
 
 [![NPM Version](https://img.shields.io/npm/v/tsgram)](https://www.npmjs.com/package/tsgram)
 [![Docs](https://img.shields.io/badge/Docs-tg--bot--sdk.website-blue)](https://tg-bot-sdk.website)
-[![E2E against the live Bot API](https://github.com/kondaurovDev/tg-bot-sdk/actions/workflows/e2e.yml/badge.svg)](https://github.com/kondaurovDev/tg-bot-sdk/actions/workflows/e2e.yml)
 ![Telegram Bot API](https://img.shields.io/badge/BotApi-10.5-blue)
 ![Telegram WebApp](https://img.shields.io/badge/Telegram.WebApp-10.1-orange)
 
