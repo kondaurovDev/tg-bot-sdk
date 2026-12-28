@@ -16,7 +16,7 @@ import { makeTgBotClient } from "tsgram/client"
 import type { WebhookHandler } from "tsgram"
 import type { Update } from "tsgram/api"
 
-import { makeHomeBot, isHomeUpdate, SOURCE_URL } from "./bots/home"
+import { makeHomeBot, isHomeUpdate, isServiceEcho, SOURCE_URL } from "./bots/home"
 import { applyBotProfile } from "./profile"
 import avatar from "../assets/avatar.jpg"
 import type { ModeStore } from "./bots/home"
@@ -74,6 +74,8 @@ const chatIdOf = (update: Update): number | undefined => {
 }
 
 const dispatch = async (update: Update, rt: Runtime): Promise<void> => {
+  // Nobody to answer: the demos reply to any message, a pin's service message included
+  if (isServiceEcho(update)) return
   if (isHomeUpdate(update)) return rt.home.handleUpdate(update)
   const chatId = chatIdOf(update)
   const active = chatId !== undefined ? await rt.store.get(chatId) : null

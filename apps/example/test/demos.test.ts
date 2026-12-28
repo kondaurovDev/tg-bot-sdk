@@ -14,6 +14,7 @@ import {
   featuresBlocks,
   idMessage,
   isHomeUpdate,
+  isServiceEcho,
   makeHomeBot,
   snippetResults,
   SNIPPETS
@@ -293,6 +294,30 @@ describe("home", () => {
         }
       })
     ).toBe(true)
+  })
+
+  it("the service message of the bot's own pin is nobody's message to answer", () => {
+    const bot = { id: 7, is_bot: true, first_name: "Demo" }
+    const chat = { id: 42, type: "private" as const }
+    const pinned = { message_id: 1, date: 0, chat, from: bot, text: "pin me" }
+    expect(
+      isServiceEcho({
+        update_id: 1,
+        message: { message_id: 2, date: 0, chat, from: bot, pinned_message: pinned }
+      })
+    ).toBe(true)
+    expect(
+      isServiceEcho({
+        update_id: 2,
+        message: {
+          message_id: 3,
+          date: 0,
+          chat,
+          from: { id: 42, is_bot: false, first_name: "A" },
+          text: "hello"
+        }
+      })
+    ).toBe(false)
   })
 
   it("answers inline queries with matching snippets", () =>

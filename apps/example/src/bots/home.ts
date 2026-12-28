@@ -55,6 +55,16 @@ export const isHomeUpdate = (update: Update): boolean => {
   return update.callback_query?.data?.startsWith(HOME_CALLBACK_PREFIX) ?? false
 }
 
+/**
+ * A message no person wrote: the bot's own, or the service message of a pin.
+ * Telegram delivers "<bot> pinned a message" to the bot that pinned it (the
+ * e2e run does, daily), and a demo that answers any message would answer it.
+ */
+export const isServiceEcho = (update: Update): boolean => {
+  const msg = update.message
+  return msg?.from?.is_bot === true || msg?.pinned_message !== undefined
+}
+
 // --- texts -------------------------------------------------------------------
 
 const startMessage = `
