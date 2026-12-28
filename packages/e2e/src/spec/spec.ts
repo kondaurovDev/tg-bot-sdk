@@ -27,14 +27,14 @@ export interface SpecInterface {
   fields: readonly SpecField[]
 }
 
-export interface SpecAlias {
+interface SpecAlias {
   name: string
   type: SpecType
 }
 
 export type SpecDecl = SpecInterface | SpecAlias
 
-export interface SpecMethod {
+interface SpecMethod {
   name: string
   return: SpecType
   parameters: readonly SpecField[]

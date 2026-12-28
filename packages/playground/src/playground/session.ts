@@ -42,7 +42,7 @@ interface Latest {
 }
 
 // The chat before the first run: it has nothing to talk to
-export const idlePort = (): EmulatorPort => {
+const idlePort = (): EmulatorPort => {
   const listeners = new Set<(event: ChatPortEvent) => void>()
   const refuse = () => {
     for (const listener of listeners) {

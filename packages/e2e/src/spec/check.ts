@@ -17,7 +17,7 @@ const fitsPrimitive = (name: string, value: unknown): boolean => {
 }
 
 /** Whether `value` is the kind of thing `type` describes, looking no deeper. */
-export const fits = (decls: Decls, type: SpecType, value: unknown): boolean => {
+const fits = (decls: Decls, type: SpecType, value: unknown): boolean => {
   switch (type.kind) {
     case "primitive":
       return fitsPrimitive(type.name, value)

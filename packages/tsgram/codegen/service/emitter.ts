@@ -17,14 +17,14 @@ const indentLines = (text: string, indent: string): string =>
     .map((line) => indent + line)
     .join("\n")
 
-export interface EmitJsDocInput {
+interface EmitJsDocInput {
   description?: string[] | undefined
   /** Link appended as `@see` (typically a URL to the docs site). */
   seeUrl?: string | undefined
 }
 
 /** Build a `/** ... *\u200B/` block. Returns empty string if nothing to show. */
-export const emitJsDoc = ({ description, seeUrl }: EmitJsDocInput): string => {
+const emitJsDoc = ({ description, seeUrl }: EmitJsDocInput): string => {
   const lines: string[] = []
   for (const p of description ?? []) {
     for (const chunk of p.split("\n")) {
@@ -47,12 +47,12 @@ export interface EmitProperty {
   description?: string[] | undefined
 }
 
-export interface EmitMethodParameter {
+interface EmitMethodParameter {
   name: string
   type: string
 }
 
-export interface EmitMethodSignature {
+interface EmitMethodSignature {
   name: string
   parameters: EmitMethodParameter[]
   returnType: string

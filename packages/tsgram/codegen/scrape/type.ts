@@ -15,7 +15,7 @@
 
 // ── SpecType algebra ──
 
-export type PrimitiveName = "string" | "integer" | "float" | "boolean" | "bytes"
+type PrimitiveName = "string" | "integer" | "float" | "boolean" | "bytes"
 
 export interface ObjectField {
   name: string
@@ -43,7 +43,7 @@ export type SpecType =
 
 // ── Constructors ──
 
-export const primitive = (name: PrimitiveName): SpecType => ({
+const primitive = (name: PrimitiveName): SpecType => ({
   kind: "primitive",
   name
 })

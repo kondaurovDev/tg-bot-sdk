@@ -340,11 +340,11 @@ export interface HandleBatchUpdateFunction {
   readonly on_batch: (update: Update[]) => boolean | PromiseLike<boolean>
 }
 
-export interface BotSingleBehavior extends BotUpdatesHandlers {
+interface BotSingleBehavior extends BotUpdatesHandlers {
   type: "single"
 }
 
-export interface BotBatchBehavior extends HandleBatchUpdateFunction {
+interface BotBatchBehavior extends HandleBatchUpdateFunction {
   type: "batch"
 }
 

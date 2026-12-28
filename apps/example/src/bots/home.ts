@@ -18,8 +18,8 @@ export interface ModeStore {
 }
 
 export const GITHUB_URL = "https://github.com/kondaurovDev/tg-bot-sdk"
-export const NPM_URL = "https://www.npmjs.com/package/tsgram"
-export const DOCS_URL = "https://tg-bot-sdk.website"
+const NPM_URL = "https://www.npmjs.com/package/tsgram"
+const DOCS_URL = "https://tg-bot-sdk.website"
 export const SOURCE_URL = `${GITHUB_URL}/tree/main/apps/example/src/bots`
 
 /** Commands handled by the home bot regardless of the active demo (also registered via set_my_commands). */
@@ -33,8 +33,8 @@ export const HOME_COMMAND_LIST = [
   { command: "features", description: "Library features" },
   { command: "id", description: "This chat's ID and yours" }
 ]
-export const HOME_COMMANDS = HOME_COMMAND_LIST.map((c) => `/${c.command}`)
-export const HOME_CALLBACK_PREFIX = "demo:"
+const HOME_COMMANDS = HOME_COMMAND_LIST.map((c) => `/${c.command}`)
+const HOME_CALLBACK_PREFIX = "demo:"
 /** Text of the persistent reply-keyboard button that reopens the demo menu. */
 const SWITCH_BUTTON_PREFIX = "🔀 "
 

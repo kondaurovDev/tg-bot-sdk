@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // The templates are files a new project is made of, not modules of this repo
+  "ignore": ["packages/create/templates/**"],
+  "workspaces": {
+    "apps/website": {
+      // Run by hand (the simdeck skill); sw.js is served as it is
+      "entry": ["tests/e2e/*.ts", "public/sw.js"],
+      // Imported by the examples in the docs, which the build typechecks
+      "ignoreDependencies": ["tsgram", "@tsgram/emulator"]
+    }
+  }
+}

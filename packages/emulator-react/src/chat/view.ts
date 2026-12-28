@@ -50,7 +50,7 @@ export type ChatView = ReturnType<typeof useChatView>
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
 /** The query in "@<username> query", or `null` when the composer is not in inline mode. */
-export const inlineQueryOf = (input: string, botUsername: string | undefined): string | null => {
+const inlineQueryOf = (input: string, botUsername: string | undefined): string | null => {
   if (!botUsername) return null
   const match = new RegExp(`^@${escapeRegExp(botUsername)}(?:\\s+([\\s\\S]*))?$`, "i").exec(input)
   return match ? (match[1] ?? "") : null

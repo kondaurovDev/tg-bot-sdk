@@ -16,7 +16,7 @@ import { parseOutgoingText } from "../message/text"
 import { EmulatorApiError } from "../state/errors"
 import type { EmulatorState } from "../state/state"
 
-export const sendMessage =
+const sendMessage =
   (state: EmulatorState) =>
   (input: SendMessageInput): Message => {
     state.clearDraft()
@@ -33,7 +33,7 @@ const removeMessage = (state: EmulatorState, message_id: number): void => {
   state.emit({ type: "message_deleted", message_id })
 }
 
-export const deleteMessage =
+const deleteMessage =
   (state: EmulatorState) =>
   (input: DeleteMessageInput): boolean => {
     state.findMessage("delete", input.message_id)
@@ -41,14 +41,14 @@ export const deleteMessage =
     return true
   }
 
-export const deleteMessages =
+const deleteMessages =
   (state: EmulatorState) =>
   (input: DeleteMessagesInput): boolean => {
     for (const message_id of input.message_ids) removeMessage(state, message_id)
     return true
   }
 
-export const forwardMessage =
+const forwardMessage =
   (state: EmulatorState) =>
   (input: ForwardMessageInput): Message => {
     const original = state.findMessage("forward", input.message_id)
@@ -64,7 +64,7 @@ export const forwardMessage =
     })
   }
 
-export const copyMessage =
+const copyMessage =
   (state: EmulatorState) =>
   (input: CopyMessageInput): { message_id: number } => {
     // A copy, unlike a forward, has no link back to the original

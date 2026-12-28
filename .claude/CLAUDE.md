@@ -42,10 +42,11 @@ pnpm build        # build all packages (includes codegen)
 pnpm typecheck    # tsc --noEmit across all packages
 pnpm test         # vitest across all packages
 pnpm lint         # oxlint
+pnpm knip         # unused files, exports and dependencies
 pnpm format:check # oxfmt check (pnpm format to write)
 ```
 
-CI: GitHub Actions, Node.js 24, pnpm at the version pinned in `packageManager`; actions pinned to commit SHAs (`pinact run`, config `.github/pinact.yml`). Build checks generated files, format, lint, types, tests and pins. Release (changesets, npm provenance) and Deploy Demo run after a green Build of `main`; the website deploys from Release, once packages are published.
+CI: GitHub Actions, Node.js 24, pnpm at the version pinned in `packageManager`; actions pinned to commit SHAs (`pinact run`, config `.github/pinact.yml`). Build checks generated files, format, lint, unused code (knip), types, tests and pins. Release (changesets, npm provenance) and Deploy Demo run after a green Build of `main`; the website deploys from Release, once packages are published.
 
 Dependencies are updated by hand, in one commit, not by pull requests from Dependabot: it only raises alerts. pnpm itself refuses a version published less than a day ago (`minimumReleaseAge`). Held back on purpose, each a migration of its own:
 

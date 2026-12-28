@@ -61,7 +61,7 @@ const registerShared = (state: EmulatorState, input: SendWidgetInput, look: Part
   return widget_id
 }
 
-export const sendWidget =
+const sendWidget =
   (state: EmulatorState) =>
   (input: SendWidgetInput): Message => {
     checkBytes("html", input.html, 1, 32768)
@@ -91,7 +91,7 @@ const findShared = (state: EmulatorState, widget_id: string) => {
   return shared
 }
 
-export const sendSharedWidget =
+const sendSharedWidget =
   (state: EmulatorState) =>
   (input: SendSharedWidgetInput): Message => {
     const { widget_id, allow_queries, ...look } = findShared(state, input.widget_id)
@@ -105,7 +105,7 @@ export const sendSharedWidget =
     )
   }
 
-export const answerWidgetQuery =
+const answerWidgetQuery =
   (state: EmulatorState) =>
   (input: AnswerWidgetQueryInput): boolean => {
     const resolve = state.widgetQueries.get(input.widget_query_id)
@@ -132,7 +132,7 @@ export const answerWidgetQuery =
 
 const notModified = () => new EmulatorApiError(400, "Bad Request: message is not modified")
 
-export const editMessageWidgetData =
+const editMessageWidgetData =
   (state: EmulatorState) =>
   (input: EditMessageWidgetDataInput): boolean => {
     if (input.inline_message_id !== undefined) {
@@ -152,7 +152,7 @@ export const editMessageWidgetData =
     return true
   }
 
-export const editSharedWidgetData =
+const editSharedWidgetData =
   (state: EmulatorState) =>
   (input: EditSharedWidgetDataInput): boolean => {
     const shared = findShared(state, input.widget_id)

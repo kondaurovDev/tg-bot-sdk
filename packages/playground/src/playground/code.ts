@@ -29,7 +29,7 @@ export interface CodeContext {
 
 const here = () => new URL(window.location.href)
 
-export const saveCode = (session: Session) => {
+const saveCode = (session: Session) => {
   const shipped = findExample(session.latest.current.example)
   const code = session.editor.current?.model.getValue()
   if (shipped && code !== undefined) storage.saveCode(shipped.file, code, shipped.code)

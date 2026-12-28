@@ -46,7 +46,7 @@ const place = (board: string, cell: number, mark: "x" | "o") =>
 const free = (board: string) => [...board].flatMap((c, i) => (c === "-" ? [i] : []))
 
 /** Win if it can, block if it must, else center, a corner, an edge — beatable, on purpose. */
-export const botMove = (board: string): number => {
+const botMove = (board: string): number => {
   const cells = free(board)
   const completing = (mark: "x" | "o") => cells.find((i) => winner(place(board, i, mark)) === mark)
   return (
@@ -110,7 +110,7 @@ draw();W.ready()
 export const PLAYGROUND_URL = "https://tg-bot-sdk.website/playground/?example=widget"
 
 /** The reply when Telegram does not take the widget. */
-export const widgetRefused = (error: ClientErrorReason): string => {
+const widgetRefused = (error: ClientErrorReason): string => {
   const reason = error._tag === "NotOkResponse" ? (error.details ?? error._tag) : error._tag
   return (
     `Telegram didn't take the widget (${reason.replace(/^Bad Request: /, "")}). ` +

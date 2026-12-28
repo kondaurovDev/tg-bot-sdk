@@ -18,7 +18,7 @@ import type { BotApiSpec } from "../spec/spec"
 import { formatIssue, makeValidator, methodNameOf, type Issue } from "../spec/validate"
 import { summaryOf, type FoundIssue, type RunRecord } from "./summary"
 
-export type { FoundIssue } from "./summary"
+
 
 /** Default pause between calls: a scenario is a burst no real bot sends. */
 const PACE_MS = 300

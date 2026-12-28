@@ -33,28 +33,28 @@ import type { SpecType as StructuredType } from "~codegen/scrape/type"
 
 const SPEC_VERSION = "1.0.0"
 
-export interface SpecField {
+interface SpecField {
   name: string
   type: StructuredType
   required: boolean
   description: string[]
 }
 
-export interface SpecInterface {
+interface SpecInterface {
   name: string
   description: string[]
   fields: SpecField[]
 }
 
-export interface SpecAlias {
+interface SpecAlias {
   name: string
   description: string[]
   type: StructuredType
 }
 
-export type SpecDecl = SpecInterface | SpecAlias
+type SpecDecl = SpecInterface | SpecAlias
 
-export interface SpecMethod {
+interface SpecMethod {
   name: string
   group?: string
   description: string[]

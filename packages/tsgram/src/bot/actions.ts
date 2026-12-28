@@ -147,7 +147,7 @@ const executeCall = async <K extends keyof Api>(
 }
 
 /** Run actions in order; the first failed call stops them and is returned. */
-export const executeActions = async (
+const executeActions = async (
   actions: readonly BotAction[],
   update: ExtractedUpdate,
   env: ProcessorEnv

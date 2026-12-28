@@ -221,7 +221,7 @@ const extractEntityDescription = (
   return Either.right({ lines, returns: undefined })
 }
 
-export const extractFieldDescription = (input: HtmlElement) =>
+const extractFieldDescription = (input: HtmlElement) =>
   splitHtmlToSentences(input.innerHTML).map((line) => removeHtmlTags(replaceImgWithAlt(line)))
 
 function replaceImgWithAlt(text: string): string {

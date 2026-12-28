@@ -15,7 +15,7 @@ export type Template = keyof typeof TEMPLATES
 export const isTemplate = (value: string): value is Template => Object.hasOwn(TEMPLATES, value)
 
 /** The versions the generated `package.json` asks for. */
-export const VERSIONS = {
+const VERSIONS = {
   tsgram: "^2.0.0",
   emulator: "^2.0.0",
   typesNode: "^24.0.0",

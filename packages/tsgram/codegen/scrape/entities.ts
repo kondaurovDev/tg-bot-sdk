@@ -23,7 +23,7 @@ import { DocPage, WebAppPage } from "~codegen/scrape/page"
 
 type ExtractedEntitiesErrorCode = ["NodesNotFound", "GroupNameNotDefined"][number]
 
-export class ExtractedEntitiesError extends Data.TaggedError("NodesNotFound")<{
+class ExtractedEntitiesError extends Data.TaggedError("NodesNotFound")<{
   error: ExtractedEntitiesErrorCode
   details?: string
 }> {

@@ -15,7 +15,7 @@ import { parseHtmlText } from "./html"
 export type RichTextNode = RichText
 
 /** Thrown when the input cannot be resolved; mapped to a 400 response. */
-export class RichInputError extends Error {}
+class RichInputError extends Error {}
 
 /**
  * How an inline entity wraps the rich text inside it. One constructor per

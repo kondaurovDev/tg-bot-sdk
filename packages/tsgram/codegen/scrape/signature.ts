@@ -9,7 +9,7 @@
  * the docs.
  */
 
-export interface DocParam {
+interface DocParam {
   readonly name: string
   readonly optional: boolean
 }

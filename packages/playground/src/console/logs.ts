@@ -16,7 +16,7 @@ export interface LogEntry {
   status?: HandleStatus
 }
 
-export interface RunStats {
+interface RunStats {
   handled: number
   ignored: number
   noHandler: number
@@ -31,11 +31,11 @@ export interface LogsState {
 // Enough for a session; older entries drop off the top
 const MAX_ENTRIES = 500
 
-export const emptyStats: RunStats = { handled: 0, ignored: 0, noHandler: 0, errors: 0 }
+const emptyStats: RunStats = { handled: 0, ignored: 0, noHandler: 0, errors: 0 }
 export const initialLogs: LogsState = { entries: [], stats: emptyStats }
 
 /** A one-line summary of an update for the console. */
-export const describeUpdate = (update: Update): string => {
+const describeUpdate = (update: Update): string => {
   const message = update.message
   if (message) {
     const name = message.from?.username ?? message.from?.first_name ?? "unknown"

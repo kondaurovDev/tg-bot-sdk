@@ -8,7 +8,7 @@ import type { ChatPortEvent, EmulatorPort } from "@tsgram/emulator-react"
 
 import type { PlaygroundMode, WorkerCommand, WorkerEvent } from "./protocol"
 
-export interface RunOptions {
+interface RunOptions {
   mode: PlaygroundMode
   code: string
   token?: string

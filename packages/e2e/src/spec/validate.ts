@@ -8,7 +8,7 @@ import { check, type Decls } from "./check"
 import type { Issue } from "./issues"
 import { isInterface, type BotApiSpec, type SpecDecl, type SpecType } from "./spec"
 
-export { formatIssue, type Issue, type IssueKind } from "./issues"
+export { formatIssue, type Issue,  } from "./issues"
 
 /** Camel-case name of a Bot API method, as the spec and the HTTP path spell it. */
 export const methodNameOf = (method: string): string =>

@@ -49,13 +49,13 @@ const fileSender =
 const sizeOf = (file: StoredFile) =>
   file.file_size !== undefined ? { file_size: file.file_size } : {}
 
-export const sendPhoto = fileSender<SendPhotoInput>(
+const sendPhoto = fileSender<SendPhotoInput>(
   (input) => input.photo,
   "photo.jpg",
   (file, ids) => ({ photo: [{ ...ids, width: 800, height: 600, ...sizeOf(file) }] })
 )
 
-export const sendDocument = fileSender<SendDocumentInput>(
+const sendDocument = fileSender<SendDocumentInput>(
   (input) => input.document,
   "file.bin",
   (file, ids) => ({
@@ -63,31 +63,31 @@ export const sendDocument = fileSender<SendDocumentInput>(
   })
 )
 
-export const sendVideo = fileSender<SendVideoInput>(
+const sendVideo = fileSender<SendVideoInput>(
   (input) => input.video,
   "video.mp4",
   (_file, ids) => ({ video: { ...ids, width: 1280, height: 720, duration: 0 } })
 )
 
-export const sendAudio = fileSender<SendAudioInput>(
+const sendAudio = fileSender<SendAudioInput>(
   (input) => input.audio,
   "audio.mp3",
   (_file, ids) => ({ audio: { ...ids, duration: 0 } })
 )
 
-export const sendVoice = fileSender<SendVoiceInput>(
+const sendVoice = fileSender<SendVoiceInput>(
   (input) => input.voice,
   "voice.ogg",
   (_file, ids) => ({ voice: { ...ids, duration: 0 } })
 )
 
-export const sendAnimation = fileSender<SendAnimationInput>(
+const sendAnimation = fileSender<SendAnimationInput>(
   (input) => input.animation,
   "animation.mp4",
   (_file, ids) => ({ animation: { ...ids, width: 480, height: 480, duration: 0 } })
 )
 
-export const sendSticker = fileSender<SendStickerInput>(
+const sendSticker = fileSender<SendStickerInput>(
   (input) => input.sticker,
   "sticker.webp",
   (_file, ids) => ({
@@ -102,19 +102,19 @@ export const sendSticker = fileSender<SendStickerInput>(
   })
 )
 
-export const sendDice =
+const sendDice =
   (state: EmulatorState) =>
   (input: SendDiceInput): Message =>
     sendMedia(state, input, {
       dice: { emoji: input.emoji ?? "🎲", value: 1 + Math.floor(Math.random() * 6) }
     })
 
-export const sendLocation =
+const sendLocation =
   (state: EmulatorState) =>
   (input: SendLocationInput): Message =>
     sendMedia(state, input, { location: { latitude: input.latitude, longitude: input.longitude } })
 
-export const sendContact =
+const sendContact =
   (state: EmulatorState) =>
   (input: SendContactInput): Message =>
     sendMedia(state, input, {

@@ -17,11 +17,11 @@ import { DocPage, WebAppPage } from "~codegen/scrape/page"
 
 // ── HTML snapshot ──
 
-export type HtmlPageName = keyof typeof HtmlPages
+type HtmlPageName = keyof typeof HtmlPages
 
 const baseUrl = "https://core.telegram.org"
 
-export const HtmlPages = {
+const HtmlPages = {
   api: `${baseUrl}/bots/api`,
   webapp: `${baseUrl}/bots/webapps`
 } as const
@@ -36,7 +36,7 @@ const refresh = process.env.CODEGEN_REFRESH === "true"
  * Telegram stamps every response with the time it took to render. Dropping
  * the stamp makes the snapshot change only when the documentation does.
  */
-export const normalizeDocsHtml = (html: string): string =>
+const normalizeDocsHtml = (html: string): string =>
   html.replace(/<!-- page generated in [\d.]+m?s -->\s*/g, "")
 
 const readSnapshot = async (page: HtmlPageName): Promise<string> => {

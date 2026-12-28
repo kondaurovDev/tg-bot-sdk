@@ -19,7 +19,7 @@ const modulesIn = (dir: string): string[] => {
  * the facade `index.ts`, a src folder has more than one module, and the test
  * root holds folders named for the part of src they check.
  */
-export const layoutProblem = (filename: string, list = modulesIn): string | undefined => {
+const layoutProblem = (filename: string, list = modulesIn): string | undefined => {
   const parts = filename.split(sep)
   const test = parts.lastIndexOf("test")
   if (test >= 0 && parts.length - test === 2) {

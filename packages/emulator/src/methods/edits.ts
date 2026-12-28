@@ -28,7 +28,7 @@ const setMarkup = (message: Message, markup: Message["reply_markup"] | undefined
   else delete message.reply_markup
 }
 
-export const editMessageText =
+const editMessageText =
   (state: EmulatorState) =>
   (input: EditMessageTextInput): Message => {
     const message = state.findMessage("edit", input.message_id)
@@ -43,7 +43,7 @@ export const editMessageText =
     return edited(state, message)
   }
 
-export const editMessageCaption =
+const editMessageCaption =
   (state: EmulatorState) =>
   (input: EditMessageCaptionInput): Message => {
     const message = state.findMessage("edit", input.message_id)
@@ -59,7 +59,7 @@ export const editMessageCaption =
     return edited(state, message)
   }
 
-export const editMessageReplyMarkup =
+const editMessageReplyMarkup =
   (state: EmulatorState) =>
   (input: EditMessageReplyMarkupInput): Message => {
     const message = state.findMessage("edit", input.message_id)

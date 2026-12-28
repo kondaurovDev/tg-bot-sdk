@@ -15,9 +15,9 @@ const DOUBLE_TAP_MS = 350
 const LONG_PRESS_MS = 450
 const LONG_PRESS_SLOP_PX = 10
 
-export const isBotMessage = (message: Message) => message.from?.is_bot === true
+const isBotMessage = (message: Message) => message.from?.is_bot === true
 
-export const messageTime = (date: number) =>
+const messageTime = (date: number) =>
   new Date(date * 1000).toLocaleTimeString("en-GB", {
     hour12: false,
     hour: "2-digit",

@@ -45,6 +45,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Files nothing imports, exports nothing uses, dependencies nothing needs
+      - name: Unused code
+        run: pnpm knip
+
       - name: Typecheck
         run: pnpm typecheck
 

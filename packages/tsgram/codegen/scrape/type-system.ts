@@ -34,7 +34,8 @@ export interface ExtractedEntityField {
 export const startsWithUpperCase = (input: string) =>
   input.length > 0 && input.at(0)?.toUpperCase() == input.at(0)
 
-export const isComplexType = startsWithUpperCase
+/** A type of the docs, as opposed to a primitive: its name is capitalized. */
+export const isComplexType = (name: string) => startsWithUpperCase(name)
 
 export { INITIALING_MINI_APPS } from "./constants"
 
@@ -48,7 +49,7 @@ interface ErrorShape {
   }
 }
 
-export class NormalTypeError extends Data.TaggedError("NormalTypeError")<ErrorShape> {
+class NormalTypeError extends Data.TaggedError("NormalTypeError")<ErrorShape> {
   static make(error: ErrorShape["error"], details: ErrorShape["details"]) {
     return new NormalTypeError({ error, details })
   }
