@@ -26,6 +26,7 @@ import type {
 import { toUpdatesHandlers } from "./types"
 
 import type { PollSettings } from "./polling"
+import { guardsWithReplyDefaults, type ReplyDefaults } from "./reply-defaults"
 import type { BotInstance, WebhookHandler } from "./run"
 import { runBot, createWebhook } from "./run"
 
@@ -256,7 +257,12 @@ function appendGuards<K extends AvailableUpdateTypes>(
   table[type] = [...(table[type] ?? []), ...guards]
 }
 
-export function createBot(): Bot {
+export interface BotOptions {
+  /** Options for everything the handlers send through `ctx`; a call's own options win. */
+  replyDefaults?: ReplyDefaults
+}
+
+export function createBot(options?: BotOptions): Bot {
   const table: GuardTable = {}
 
   /** Registers the guards under their kind and hands the bot back, for chaining. */
@@ -264,7 +270,7 @@ export function createBot(): Bot {
     type: K,
     guards: GuardedHandler<UpdatePayload<K>>[]
   ): Bot {
-    appendGuards(table, type, guards)
+    appendGuards(table, type, guardsWithReplyDefaults(guards, options?.replyDefaults))
     return bot
   }
 

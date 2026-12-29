@@ -1,9 +1,12 @@
 import {
   executeTgBotMethod,
+  isRetryableError,
   unwrapClientResult,
+  type ClientErrorReason,
   type ClientResult,
   type ExecuteMethod,
-  type ExecuteSafeMethod
+  type ExecuteSafeMethod,
+  type RetryOptions
 } from "./execute"
 
 const TG_BOT_API_URL = "https://api.telegram.org"
@@ -14,6 +17,13 @@ export interface TgClientConfig {
   base_url?: string
   /** Request timeout in milliseconds, overridable per call. Default: 60_000 */
   timeout?: number
+  /**
+   * Repeat a call Telegram refused for now: flood control (429, after the
+   * `retry_after` it names) or a failure of its own (5xx, after a growing
+   * pause). A call that got no answer is never repeated: it may have gone
+   * through. Overridable per call. Default: no retries
+   */
+  retry?: RetryOptions
 }
 
 export interface GetFileInput {
@@ -29,7 +39,7 @@ export interface TgFile {
 }
 
 export interface TgBotClient {
-  readonly config: Required<TgClientConfig>
+  readonly config: Required<Omit<TgClientConfig, "retry">>
   /** Calls a Bot API method; throws `TgBotClientError` on failure */
   readonly execute: ExecuteMethod
   /** Calls a Bot API method; returns a `ClientResult` instead of throwing */
@@ -47,6 +57,46 @@ const toBase64 = (bytes: Uint8Array): string => {
   return btoa(binary)
 }
 
+const DEFAULT_MAX_WAIT_MS = 30_000
+const FIRST_PAUSE_MS = 500
+
+/** How long to wait before the next attempt: what Telegram asked for, or a pause that doubles. */
+const pauseBefore = (error: ClientErrorReason, attempt: number): number =>
+  error._tag === "NotOkResponse" && error.retryAfter !== undefined
+    ? error.retryAfter * 1000
+    : FIRST_PAUSE_MS * 2 ** attempt
+
+/** Resolves `true` after `ms`, or `false` as soon as the signal aborts. */
+const sleep = (ms: number, signal: AbortSignal | undefined): Promise<boolean> =>
+  new Promise((resolve) => {
+    if (signal?.aborted) return resolve(false)
+    const onAbort = () => {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort)
+      resolve(true)
+    }, ms)
+    signal?.addEventListener("abort", onAbort, { once: true })
+  })
+
+/** Makes the call, and again while Telegram says "not now" and the retries allow. */
+const withRetry = async <T>(
+  call: () => Promise<ClientResult<T>>,
+  retry: RetryOptions | undefined,
+  signal: AbortSignal | undefined
+): Promise<ClientResult<T>> => {
+  for (let attempt = 0; ; attempt += 1) {
+    const result = await call()
+    if (result.ok || retry === undefined || attempt >= retry.attempts) return result
+    if (!isRetryableError(result.error)) return result
+    const pause = pauseBefore(result.error, attempt)
+    if (pause > (retry.max_wait ?? DEFAULT_MAX_WAIT_MS)) return result
+    if (!(await sleep(pause, signal))) return result
+  }
+}
+
 export function makeTgBotClient(config: TgClientConfig): TgBotClient {
   const tgConfig = {
     bot_token: config.bot_token,
@@ -55,7 +105,11 @@ export function makeTgBotClient(config: TgClientConfig): TgBotClient {
   }
 
   const executeSafe: ExecuteSafeMethod = (method, input, options) =>
-    executeTgBotMethod({ config: tgConfig, method, input, options })
+    withRetry(
+      () => executeTgBotMethod({ config: tgConfig, method, input, options }),
+      options?.retry ?? config.retry,
+      options?.signal
+    )
 
   const execute: ExecuteMethod = (method, input, options) =>
     executeSafe(method, input, options).then(unwrapClientResult)

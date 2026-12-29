@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { makePayload, TgBotClientError, type MethodInput } from "~/client/execute"
+import {
+  clientErrorStatus,
+  describeClientError,
+  isRetryableError,
+  makePayload,
+  TgBotClientError,
+  type MethodInput
+} from "~/client/execute"
 import { makeTgBotClient } from "~/client/client"
 
 const TOKEN = "TEST_TOKEN"
@@ -498,5 +505,170 @@ describe("getFile", () => {
     if (!result.ok) {
       expect(result.error._tag).toBe("NotOkResponse")
     }
+  })
+})
+
+describe("what a failed call says about itself", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(global, "fetch")
+  })
+
+  afterEach(() => {
+    fetchSpy.mockRestore()
+  })
+
+  const client = makeTgBotClient({ bot_token: TOKEN })
+  const errorOf = async () => {
+    const result = await client.executeSafe("get_me", {})
+    if (result.ok) throw new Error("expected the call to fail")
+    return result.error
+  }
+
+  it("carries retry_after of a flood-control answer", async () => {
+    fetchSpy.mockResolvedValueOnce(
+      makeErrResponse(429, {
+        ok: false,
+        error_code: 429,
+        description: "Too Many Requests: retry after 7",
+        parameters: { retry_after: 7 }
+      })
+    )
+    const error = await errorOf()
+    expect(error).toEqual({
+      _tag: "NotOkResponse",
+      errorCode: 429,
+      details: "Too Many Requests: retry after 7",
+      retryAfter: 7
+    })
+    expect(clientErrorStatus(error)).toBe(429)
+    expect(isRetryableError(error)).toBe(true)
+    expect(describeClientError(error)).toBe(
+      "Telegram API returned an error (429): Too Many Requests: retry after 7"
+    )
+  })
+
+  it("a refusal is not retryable: a blocked bot stays blocked", async () => {
+    fetchSpy.mockResolvedValueOnce(
+      makeErrResponse(403, { ok: false, error_code: 403, description: "Forbidden" })
+    )
+    const error = await errorOf()
+    expect(clientErrorStatus(error)).toBe(403)
+    expect(isRetryableError(error)).toBe(false)
+  })
+
+  it("a gateway's page has a status and is retryable", async () => {
+    fetchSpy.mockResolvedValueOnce(new Response("<html>Bad Gateway</html>", { status: 502 }))
+    const error = await errorOf()
+    expect(error).toMatchObject({ _tag: "NotJsonResponse", status: 502 })
+    expect(isRetryableError(error)).toBe(true)
+    expect(describeClientError(error)).toBe("Telegram API returned a non-JSON response (502)")
+  })
+
+  it("no answer is no status, and never retryable: the call may have gone through", async () => {
+    fetchSpy.mockRejectedValueOnce(new DOMException("The operation timed out.", "TimeoutError"))
+    const timeout = await errorOf()
+    fetchSpy.mockRejectedValueOnce(new Error("network down"))
+    const dropped = await errorOf()
+    for (const error of [timeout, dropped]) {
+      expect(clientErrorStatus(error)).toBeUndefined()
+      expect(isRetryableError(error)).toBe(false)
+    }
+  })
+})
+
+describe("retry", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    fetchSpy = vi.spyOn(global, "fetch")
+  })
+
+  afterEach(() => {
+    fetchSpy.mockRestore()
+    vi.useRealTimers()
+  })
+
+  const flood = (seconds: number) =>
+    makeErrResponse(429, { ok: false, error_code: 429, parameters: { retry_after: seconds } })
+  const failing = () => makeErrResponse(500, { ok: false, error_code: 500 })
+  const me = { id: 1, is_bot: true, first_name: "Bot" }
+
+  it("does not repeat a call unless asked to", async () => {
+    fetchSpy.mockResolvedValueOnce(flood(1))
+    const result = await makeTgBotClient({ bot_token: TOKEN }).executeSafe("get_me", {})
+    expect(result.ok).toBe(false)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it("waits the retry_after Telegram names, then calls again", async () => {
+    fetchSpy.mockResolvedValueOnce(flood(3)).mockResolvedValueOnce(makeOkResponse(me))
+    const client = makeTgBotClient({ bot_token: TOKEN, retry: { attempts: 2 } })
+    const pending = client.executeSafe("get_me", {})
+
+    await vi.advanceTimersByTimeAsync(2999)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await pending).toEqual({ ok: true, data: me })
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it("pauses longer each time Telegram itself fails, and gives up after the attempts", async () => {
+    fetchSpy.mockImplementation(async () => failing())
+    const client = makeTgBotClient({ bot_token: TOKEN, retry: { attempts: 2 } })
+    const pending = client.executeSafe("get_me", {})
+
+    await vi.advanceTimersByTimeAsync(500)
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(999)
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await pending).toMatchObject({ ok: false, error: { errorCode: 500 } })
+    expect(fetchSpy).toHaveBeenCalledTimes(3)
+  })
+
+  it("never repeats a refusal, a timeout or a dropped connection", async () => {
+    const client = makeTgBotClient({ bot_token: TOKEN, retry: { attempts: 3 } })
+    fetchSpy.mockResolvedValueOnce(makeErrResponse(400, { ok: false, error_code: 400 }))
+    expect((await client.executeSafe("get_me", {})).ok).toBe(false)
+    fetchSpy.mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"))
+    expect((await client.executeSafe("get_me", {})).ok).toBe(false)
+    fetchSpy.mockRejectedValueOnce(new Error("network down"))
+    expect((await client.executeSafe("get_me", {})).ok).toBe(false)
+    expect(fetchSpy).toHaveBeenCalledTimes(3)
+  })
+
+  it("does not wait longer than max_wait: the error comes back at once", async () => {
+    fetchSpy.mockResolvedValueOnce(flood(60))
+    const client = makeTgBotClient({ bot_token: TOKEN, retry: { attempts: 2, max_wait: 5000 } })
+    expect(await client.executeSafe("get_me", {})).toMatchObject({
+      ok: false,
+      error: { retryAfter: 60 }
+    })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it("a call's own retry overrides the client's, and an abort ends the wait", async () => {
+    fetchSpy.mockResolvedValueOnce(flood(1)).mockResolvedValueOnce(makeOkResponse(me))
+    const client = makeTgBotClient({ bot_token: TOKEN })
+    const pending = client.executeSafe("get_me", {}, { retry: { attempts: 1 } })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect((await pending).ok).toBe(true)
+
+    fetchSpy.mockResolvedValueOnce(flood(10))
+    const abort = new AbortController()
+    const aborted = client.executeSafe(
+      "get_me",
+      {},
+      { retry: { attempts: 1 }, signal: abort.signal }
+    )
+    await vi.advanceTimersByTimeAsync(100)
+    abort.abort()
+    expect(await aborted).toMatchObject({ ok: false, error: { retryAfter: 10 } })
+    expect(fetchSpy).toHaveBeenCalledTimes(3)
   })
 })

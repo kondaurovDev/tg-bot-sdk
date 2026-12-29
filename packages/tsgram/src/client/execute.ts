@@ -5,19 +5,31 @@ import type { TgClientConfig } from "./client"
 // --- result ---
 
 export type ClientErrorReason =
-  | { _tag: "NotOkResponse"; errorCode?: number; details?: string }
+  | {
+      _tag: "NotOkResponse"
+      errorCode?: number
+      details?: string
+      /** Seconds Telegram asks to wait before the call is repeated (flood control, 429) */
+      retryAfter?: number
+    }
   | { _tag: "UnexpectedResponse"; response: unknown }
   | { _tag: "ClientInternalError"; cause: unknown }
   | { _tag: "RequestTimeout"; timeoutMs: number }
   | { _tag: "UnableToGetFile"; cause: unknown }
   | { _tag: "BotHandlerError"; cause: unknown }
-  | { _tag: "NotJsonResponse"; response: unknown }
+  | {
+      _tag: "NotJsonResponse"
+      response: unknown
+      /** The HTTP status of the answer: a gateway in front of Telegram sends a page of its own */
+      status?: number
+    }
 
 export type ClientResult<T> =
   | { readonly ok: true; readonly data: T }
   | { readonly ok: false; readonly error: ClientErrorReason }
 
-const describeError = (reason: ClientErrorReason): string => {
+/** A failed call in one line, for a log or an error message. */
+export const describeClientError = (reason: ClientErrorReason): string => {
   switch (reason._tag) {
     case "NotOkResponse":
       return [
@@ -28,7 +40,10 @@ const describeError = (reason: ClientErrorReason): string => {
     case "RequestTimeout":
       return `Request timed out after ${reason.timeoutMs}ms`
     case "NotJsonResponse":
-      return "Telegram API returned a non-JSON response"
+      return [
+        "Telegram API returned a non-JSON response",
+        reason.status != null ? ` (${reason.status})` : ""
+      ].join("")
     case "UnexpectedResponse":
       return "Telegram API returned a response of unexpected shape"
     case "ClientInternalError":
@@ -40,9 +55,31 @@ const describeError = (reason: ClientErrorReason): string => {
   }
 }
 
+/**
+ * The status an answer came with: Telegram's `error_code`, or the HTTP status
+ * of an answer that was not JSON. `undefined` when there was no answer at all
+ * (a timeout, a dropped connection) and for errors that are not a call's.
+ */
+export const clientErrorStatus = (reason: ClientErrorReason): number | undefined => {
+  if (reason._tag === "NotOkResponse") return reason.errorCode
+  return reason._tag === "NotJsonResponse" ? reason.status : undefined
+}
+
+/**
+ * Whether the same call may succeed later: Telegram answered that it is busy
+ * (429) or failing itself (5xx).
+ *
+ * Only an answer counts. After a timeout or a dropped connection the call may
+ * have gone through, and repeating it would send a message twice.
+ */
+export const isRetryableError = (reason: ClientErrorReason): boolean => {
+  const status = clientErrorStatus(reason)
+  return status !== undefined && (status === 429 || status >= 500)
+}
+
 export class TgBotClientError extends Error {
   constructor(readonly reason: ClientErrorReason) {
-    super(describeError(reason), "cause" in reason ? { cause: reason.cause } : undefined)
+    super(describeClientError(reason), "cause" in reason ? { cause: reason.cause } : undefined)
     this.name = "TgBotClientError"
   }
 }
@@ -71,8 +108,18 @@ interface TgBotApiResponseSchema {
   ok: boolean
   error_code?: number
   description?: string
+  parameters?: unknown
   result?: unknown
 }
+
+/** `parameters.retry_after` of a refused call, when Telegram sent one. */
+const retryAfterOf = (parameters: unknown): number | undefined =>
+  typeof parameters === "object" &&
+  parameters !== null &&
+  "retry_after" in parameters &&
+  typeof parameters.retry_after === "number"
+    ? parameters.retry_after
+    : undefined
 
 const isTgBotApiResponse = (input: unknown): input is TgBotApiResponseSchema =>
   typeof input === "object" && input != null && "ok" in input && typeof input.ok === "boolean"
@@ -116,9 +163,22 @@ type WithMessageEffect<T> = T extends { message_effect_id?: string }
   ? Omit<T, "message_effect_id"> & { message_effect_id?: MessageEffect | (string & {}) }
   : T
 
+/** When a call is repeated after Telegram refused it for now; see {@link isRetryableError}. */
+export interface RetryOptions {
+  /** How many more times the call is made after the first */
+  attempts: number
+  /**
+   * The longest wait before an attempt, in milliseconds. A longer
+   * `retry_after` ends the retries with that error. Default: 30_000
+   */
+  max_wait?: number
+}
+
 export interface ExecuteOptions {
   /** Per-call timeout in milliseconds, overrides the client-level `timeout` */
   timeout?: number
+  /** Per-call retries, overrides the client-level `retry` */
+  retry?: RetryOptions
   /** External abort signal, combined with the timeout signal */
   signal?: AbortSignal
 }
@@ -145,7 +205,7 @@ export type ExecuteSafeMethod = <M extends keyof Api>(
 ) => Promise<ClientResult<ReturnType<Api[M]>>>
 
 export async function executeTgBotMethod<M extends keyof Api>(params: {
-  config: Required<TgClientConfig>
+  config: Required<Omit<TgClientConfig, "retry">>
   method: M
   input: MethodInput<M>
   options?: ExecuteOptions | undefined
@@ -177,7 +237,10 @@ export async function executeTgBotMethod<M extends keyof Api>(params: {
   try {
     response = await httpResponse.json()
   } catch {
-    return { ok: false, error: { _tag: "NotJsonResponse", response: httpResponse } }
+    return {
+      ok: false,
+      error: { _tag: "NotJsonResponse", response: httpResponse, status: httpResponse.status }
+    }
   }
 
   if (!isTgBotApiResponse(response)) {
@@ -185,12 +248,14 @@ export async function executeTgBotMethod<M extends keyof Api>(params: {
   }
 
   if (!httpResponse.ok || !response.ok) {
+    const retryAfter = retryAfterOf(response.parameters)
     return {
       ok: false,
       error: {
         _tag: "NotOkResponse",
         ...(response.error_code ? { errorCode: response.error_code } : {}),
-        ...(response.description ? { details: response.description } : {})
+        ...(response.description ? { details: response.description } : {}),
+        ...(retryAfter !== undefined ? { retryAfter } : {})
       }
     }
   }

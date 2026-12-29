@@ -299,7 +299,11 @@ const demoText = (active: string) => {
   ].join("\n")
 }
 
-const noPreview = { link_preview_options: { is_disabled: true } }
+/** Every text here is HTML, and a link in it is a link, not a card under the message. */
+const replyDefaults = {
+  parse_mode: "HTML",
+  link_preview_options: { is_disabled: true }
+} as const
 
 /**
  * Persistent keyboard under the input field: shows which demo is active and
@@ -330,51 +334,40 @@ const introMessage = (active: string) => {
 }
 
 /** The demo a `/start <payload>` deep link names, if it names one. */
-const deepLinkedDemo = (text: string | undefined): string | undefined => {
-  const payload = text?.trim().split(/\s+/)[1]
-  return payload !== undefined && Object.hasOwn(demos, payload) ? payload : undefined
-}
+const deepLinkedDemo = (payload: string | undefined): string | undefined =>
+  payload !== undefined && Object.hasOwn(demos, payload) ? payload : undefined
 
 // --- bot ---------------------------------------------------------------------
 
 export const makeHomeBot = (store: ModeStore) => {
   const showDemoMenu = async (chatId: number, ctx: BotContext) => {
     const active = (await store.get(chatId)) ?? DEFAULT_DEMO
-    return ctx.reply(demoText(active), {
-      parse_mode: "HTML",
-      ...noPreview,
-      reply_markup: demoKeyboard(active)
-    })
+    return ctx.reply(demoText(active), { reply_markup: demoKeyboard(active) })
   }
 
   const activate = async (chatId: number, id: string, ctx: BotContext) => {
     await store.set(chatId, id)
-    return ctx.reply(introMessage(id), { parse_mode: "HTML", reply_markup: switchKeyboard(id) })
+    return ctx.reply(introMessage(id), { reply_markup: switchKeyboard(id) })
   }
 
   return (
-    createBot()
+    createBot({ replyDefaults })
       .onMessage(({ command, text }) => [
         command("/start", async ({ payload, ctx }) => {
           // t.me/<bot>?start=inspector opens the chat with "/start inspector"
-          const linked = deepLinkedDemo(payload.text)
+          const linked = deepLinkedDemo(ctx.commandArgs)
           if (linked !== undefined) return activate(payload.chat.id, linked, ctx)
           const active = (await store.get(payload.chat.id)) ?? DEFAULT_DEMO
-          return ctx.reply(startMessage, {
-            parse_mode: "HTML",
-            reply_markup: switchKeyboard(active)
-          })
+          return ctx.reply(startMessage, { reply_markup: switchKeyboard(active) })
         }),
         command("/source", ({ ctx }) =>
-          ctx.reply(`GitHub: ${GITHUB_URL}\n\nStar the repo if you find it useful!`, noPreview)
+          ctx.reply(`GitHub: ${GITHUB_URL}\n\nStar the repo if you find it useful!`)
         ),
-        command("/install", ({ ctx }) =>
-          ctx.reply(installMessage, { parse_mode: "HTML", ...noPreview })
-        ),
+        command("/install", ({ ctx }) => ctx.reply(installMessage)),
         command("/features", () =>
           BotResponse.make({ type: "rich_message", rich_message: { blocks: featuresBlocks } })
         ),
-        command("/id", ({ payload, ctx }) => ctx.reply(idMessage(payload), { parse_mode: "HTML" })),
+        command("/id", ({ payload, ctx }) => ctx.reply(idMessage(payload))),
         command("/demo", ({ payload, ctx }) => showDemoMenu(payload.chat.id, ctx)),
         ...Object.keys(demos).map((id) =>
           command(`/${id}`, ({ payload, ctx }) => activate(payload.chat.id, id, ctx))
@@ -393,20 +386,9 @@ export const makeHomeBot = (store: ModeStore) => {
           return (
             ctx
               .answerCallbackQuery({ text: `${demos[id].title} is active` })
-              .and(
-                ctx.editMessageText(demoText(id), {
-                  parse_mode: "HTML",
-                  ...noPreview,
-                  reply_markup: demoKeyboard(id)
-                })
-              )
+              .and(ctx.editMessageText(demoText(id), { reply_markup: demoKeyboard(id) }))
               // A fresh message is needed to swap the reply keyboard (edits can't carry one)
-              .and(
-                ctx.reply(promptMessage(id), {
-                  parse_mode: "HTML",
-                  reply_markup: switchKeyboard(id)
-                })
-              )
+              .and(ctx.reply(promptMessage(id), { reply_markup: switchKeyboard(id) }))
           )
         })
       ])

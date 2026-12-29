@@ -263,6 +263,41 @@ if (!result.ok) {
 console.log(result.data.message_id)
 ```
 
+### What a failure means
+
+Three helpers read a `ClientErrorReason` so the code does not switch on tags for the common questions:
+
+```typescript
+import { clientErrorStatus, describeClientError, isRetryableError } from "tsgram/client"
+
+const result = await client.executeSafe("send_message", { chat_id, text })
+if (!result.ok) {
+  console.error(describeClientError(result.error)) // "Telegram API returned an error (403): Forbidden: …"
+  const status = clientErrorStatus(result.error) // 403: the user blocked the bot
+  if (isRetryableError(result.error)) queueForLater() // 429 or 5xx
+}
+```
+
+- `clientErrorStatus` is Telegram's `error_code`, or the HTTP status when a gateway answered with a page of its own. It is `undefined` when there was no answer.
+- `isRetryableError` is true for 429 and 5xx only. A timeout or a dropped connection is not retryable: the call may have gone through, and repeating it would send the message twice.
+- A flood-control answer carries the wait Telegram asks for: `result.error.retryAfter`, in seconds.
+
+### Retries
+
+Off by default. With `retry`, the client repeats a call Telegram refused for now: after a 429 it waits the `retry_after` Telegram named, after a 5xx it pauses 0.5 s, then 1 s, then 2 s. Nothing else is repeated.
+
+```typescript
+const client = makeTgBotClient({
+  bot_token: "YOUR_BOT_TOKEN",
+  retry: { attempts: 2 } // up to two more calls after the first
+})
+
+// Or for one call
+await client.execute("send_message", { chat_id, text }, { retry: { attempts: 3, max_wait: 5000 } })
+```
+
+`max_wait` (milliseconds, 30 000 by default) is the longest pause the client will sit through: a longer `retry_after` comes back as the error at once. An aborted `signal` ends the wait too.
+
 ### Error types
 
 | Tag                   | Description                                            |

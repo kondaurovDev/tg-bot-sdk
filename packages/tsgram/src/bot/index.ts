@@ -50,6 +50,7 @@ export type {
 export { createBot } from "./bot-builder"
 export type {
   Bot,
+  BotOptions,
   BotRunConfig,
   BotWebhookConfig,
   HandlerFn,
@@ -60,6 +61,8 @@ export type {
   WidgetQueryHelpers,
   GenericHelpers
 } from "./bot-builder"
+
+export type { ReplyDefaults } from "./reply-defaults"
 
 export { defineScreens } from "./screens"
 export type {

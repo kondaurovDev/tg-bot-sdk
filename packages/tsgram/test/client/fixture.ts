@@ -1,12 +1,12 @@
 import { test } from "vitest"
 
-import { makeTgBotClient, TgBotClient, TgClientConfig } from "~/client/client"
+import { makeTgBotClient, TgBotClient } from "~/client/client"
 
 interface Fixture {
   readonly token: string
   readonly client: TgBotClient
   readonly chat_id: string
-  readonly config: Required<TgClientConfig>
+  readonly config: TgBotClient["config"]
 }
 
 export const fixture = test.extend<Fixture>({

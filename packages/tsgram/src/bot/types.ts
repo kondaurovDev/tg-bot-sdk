@@ -231,6 +231,12 @@ type WithoutTarget<K extends keyof Api> = Omit<
 
 export interface BotContext {
   readonly command: string | undefined
+  /**
+   * The text after the command, trimmed: `"ref_42"` for `/start ref_42`,
+   * which is also what a `t.me/<bot>?start=ref_42` link sends. `undefined`
+   * when the message is not a command or nothing follows it.
+   */
+  readonly commandArgs: string | undefined
   readonly reply: (
     text: string,
     options?: Omit<BotResponseParams<"message">, "text" | "type">
@@ -359,16 +365,25 @@ export type BotBehavior = BotSingleBehavior | BotBatchBehavior
 // here. The `in` checks narrow the payload union to the types that declare
 // the field; the compiler then checks every one of them.
 
-const extractCommand = (payload: UpdatePayload): string | undefined => {
-  if (!("text" in payload && "entities" in payload)) return undefined
+interface ExtractedCommand {
+  readonly command?: string
+  readonly commandArgs?: string
+}
+
+const extractCommand = (payload: UpdatePayload): ExtractedCommand => {
+  if (!("text" in payload && "entities" in payload)) return {}
   const { text, entities } = payload
-  if (!text || !entities) return undefined
+  if (!text || !entities) return {}
   const entity = entities.find((e) => e.type === "bot_command" && e.offset === 0)
-  if (!entity) return undefined
+  if (!entity) return {}
   // In groups Telegram sends "/start@my_bot" — drop the mention so that
   // `command("/start")` matches everywhere. Commands are case-insensitive.
   const raw = text.slice(entity.offset, entity.offset + entity.length)
-  return raw.replace(/@\S+$/, "").toLowerCase()
+  const rest = text.slice(entity.offset + entity.length).trim()
+  return {
+    command: raw.replace(/@\S+$/, "").toLowerCase(),
+    ...(rest !== "" ? { commandArgs: rest } : {})
+  }
 }
 
 /**
@@ -421,7 +436,7 @@ export const resolveWidgetQueryId = (update: ExtractedUpdate): string | undefine
 // ---------------------------------------------------------------------------
 
 export const createBotContext = (update: ExtractedUpdate): BotContext => {
-  const command = extractCommand(update.payload)
+  const { command, commandArgs } = extractCommand(update.payload)
 
   const messageTarget = (method: string): MessageTarget => {
     const target = resolveMessageTarget(update.payload)
@@ -433,6 +448,7 @@ export const createBotContext = (update: ExtractedUpdate): BotContext => {
 
   return {
     command,
+    commandArgs,
     reply: (text, options) => BotResponse.make({ type: "message", text, ...options }),
     replyWithDocument: (document, options) =>
       BotResponse.make({ type: "document", document, ...options }),

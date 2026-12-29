@@ -4,6 +4,9 @@ export {
   makePayload,
   executeTgBotMethod,
   unwrapClientResult,
+  describeClientError,
+  clientErrorStatus,
+  isRetryableError,
   TgBotClientError
 } from "./execute"
 
@@ -15,7 +18,8 @@ export type {
   MethodInput,
   ExecuteMethod,
   ExecuteSafeMethod,
-  ExecuteOptions
+  ExecuteOptions,
+  RetryOptions
 } from "./execute"
 
 export { makeTgBotClient } from "./client"

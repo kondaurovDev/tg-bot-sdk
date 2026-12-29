@@ -99,9 +99,27 @@ Every handler receives a `ctx` object with useful methods:
 - `ctx.deleteMessage()` — Delete that message
 - `ctx.call(method, params)` — Any other Bot API method
 - `ctx.command` — Parsed command (e.g., `"/start"`, `"/help"`)
+- `ctx.commandArgs` — The text after the command: `"ref_42"` for `/start ref_42`, which is also what a `t.me/<bot>?start=ref_42` deep link sends. `undefined` when nothing follows
 - `ctx.ignore` — Skip the update without responding
 
 `ctx.reply*` send to the chat the update came from — for a `callback_query` that is the chat of the message with the tapped button. `editMessageText`, `editMessageReplyMarkup` and `deleteMessage` target the message the update refers to; `answerCallbackQuery` targets the current callback query. All of them throw a descriptive error if the update has no such target.
+
+### Options for every reply
+
+A bot that writes in HTML sets it once instead of in every call:
+
+```typescript
+const bot = createBot({
+  replyDefaults: {
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true }
+  }
+})
+  .command("/start", ({ ctx }) => ctx.reply("<b>Hello!</b>"))
+  .command("/plain", ({ ctx }) => ctx.reply("*as is*", { parse_mode: "MarkdownV2" })) // the call's own option wins
+```
+
+`replyDefaults` takes `parse_mode`, `link_preview_options`, `disable_notification` and `protect_content`, and each `ctx` method takes the ones it has: `reply` all four, `editMessageText` the first two, `replyWithPhoto` and `replyWithDocument` the parse mode of the caption and the last two, `stream` the parse mode of the final message. `ctx.call` and `BotResponse.make` send exactly what they are given.
 
 ## Sending Responses
 

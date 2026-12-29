@@ -18,11 +18,9 @@ import type { BotApiSpec } from "../spec/spec"
 import { formatIssue, makeValidator, methodNameOf, type Issue } from "../spec/validate"
 import { summaryOf, type FoundIssue, type RunRecord } from "./summary"
 
-
-
 /** Default pause between calls: a scenario is a burst no real bot sends. */
 const PACE_MS = 300
-/** The longest wait Telegram may ask for (429 `retry after N`) that is honoured. */
+/** The longest wait Telegram may ask for (429 `retry_after`) that is honoured. */
 const MAX_RETRY_AFTER_S = 60
 const MAX_RETRIES = 3
 
@@ -53,9 +51,7 @@ const isKnown = (issue: Issue): boolean =>
 
 /** The wait a 429 asks for, in seconds; NaN for any other failure. */
 const retryAfterOf = (error: ClientErrorReason): number =>
-  error._tag === "NotOkResponse" && error.errorCode === 429
-    ? Number(/retry after (\d+)/.exec(error.details ?? "")?.[1])
-    : NaN
+  error._tag === "NotOkResponse" && error.errorCode === 429 ? (error.retryAfter ?? NaN) : NaN
 
 interface Recorder extends RunRecord {
   pending: FoundIssue[]
