@@ -1,3 +1,5 @@
+import type { WebApp } from "./specification/webapp"
+
 /**
  * User data returned by Telegram Login Widget after successful authentication.
  *
@@ -74,6 +76,11 @@ export interface TelegramLoginService {
 declare global {
   interface Window {
     Telegram: {
+      /**
+       * The Mini App object, defined by `telegram-web-app.js`. Absent on a page
+       * that did not load the script; `getWebApp()` reads it safely.
+       */
+      WebApp?: WebApp
       /** Telegram Login Widget API */
       Login: TelegramLoginService
       /** Query an embedded iframe widget for its metadata */
