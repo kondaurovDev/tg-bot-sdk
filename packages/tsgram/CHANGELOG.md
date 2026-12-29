@@ -1,5 +1,29 @@
 # tsgram
 
+## 2.1.0
+
+### Minor Changes
+
+- 72bc79d: Less to write around the client and the framework:
+  
+  - `tsgram/client`: `describeClientError`, `clientErrorStatus` and `isRetryableError` read a failed call; a flood-control error carries `retryAfter` (seconds), a non-JSON answer its HTTP `status`.
+  - `tsgram/client`: opt-in retries, `makeTgBotClient({ retry: { attempts, max_wait? } })` or per call. Only an answer of 429 (after the `retry_after` Telegram names) or 5xx is repeated, never a timeout or a dropped connection.
+  - `tsgram`: `ctx.commandArgs` is the text after the command, which is what a `?start=` deep link carries.
+  - `tsgram`: `createBot({ replyDefaults })` sets `parse_mode`, `link_preview_options`, `disable_notification` and `protect_content` once for what the handlers send through `ctx`; a call's own options win.
+  
+  `TgBotClient["config"]` is now `Required<Omit<TgClientConfig, "retry">>`: the same three fields as before.
+- 4206a7b: More of what every bot ends up writing:
+  
+  - `tsgram/client`: `tgHtml` builds an HTML message with every value escaped; `rawHtml` marks markup to put in as it is; `escapeHtml` is the function underneath.
+  - `tsgram/client`: `applyBotProfile(client, { name, description, short_description, commands, photo })` brings the bot's profile in line with the code, writing only what differs, and returns what it changed.
+  - `tsgram`: `has(field, handler)` in `onMessage` matches a message carrying any field of `Message` and hands the handler a message where that field is present. `text`, `photo`, `document` and `sticker` narrow their field the same way.
+  - `tsgram`: `prefix(start, handler)` in `onCallbackQuery`, `onWidgetQuery` and `onSharedWidgetQuery` matches `data` by its beginning and gives the handler the remainder as `rest`.
+- af72add: Mini Apps on the server and on the page, in `tsgram/api`:
+  
+  - `verifyInitData({ initData, botToken, maxAge? })` checks the launch data a Mini App sent against the bot token and returns it parsed, or the reason it was refused (`missing-hash`, `bad-signature`, `expired`, `malformed`).
+  - `signInitData({ botToken, data })` signs launch data the way Telegram does, for tests and local development.
+  - `getWebApp()` returns the typed `Telegram.WebApp`, or `undefined` where there is none; `window.Telegram.WebApp` is now typed as well.
+
 ## 2.0.1
 
 ### Patch Changes
