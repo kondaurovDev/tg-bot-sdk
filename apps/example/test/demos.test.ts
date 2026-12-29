@@ -359,7 +359,7 @@ describe("bot profile", () => {
     const emulator = makeTgBotEmulator()
     expect(await applyBotProfile(emulator.client)).toEqual([
       "description",
-      "short description",
+      "short_description",
       "commands"
     ])
     expect(await emulator.client.execute("get_my_commands", {})).toEqual(BOT_PROFILE.commands)

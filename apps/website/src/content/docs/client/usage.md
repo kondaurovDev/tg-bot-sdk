@@ -204,6 +204,50 @@ if (result.ok) {
 }
 ```
 
+## HTML messages
+
+With `parse_mode: "HTML"`, a `<` or `&` in a name or in a user's text breaks the message, or worse, adds tags to it. `tgHtml` builds the text with every value escaped:
+
+```typescript
+import { tgHtml, rawHtml, escapeHtml } from "tsgram/client"
+
+await client.execute("send_message", {
+  chat_id,
+  parse_mode: "HTML",
+  text: tgHtml`<b>${user.first_name}</b> wrote: ${message.text}`
+})
+```
+
+`null`, `undefined` and booleans render as nothing, so `${isAdmin && "admin"}` works; an array renders item by item. Markup that must go in as it is, the result of another template included, is wrapped in `rawHtml`:
+
+```typescript
+const rows = guests.map((name) => rawHtml(tgHtml`• ${name}\n`))
+const text = tgHtml`<b>Guests</b>\n${rows}`
+```
+
+`escapeHtml(text)` is the function underneath, for text built another way.
+
+:::note[Why not `html`]
+Formatters (Prettier, oxfmt) take a template tagged `html` for a web page and rewrite its spaces and line breaks. In a Telegram message those are part of the text, so the tag has a name of its own.
+:::
+
+## Bot profile
+
+What Telegram shows before anyone writes to the bot — the name, the description of an empty chat, the short description on the profile, the "/" menu — can live in the code and be applied on deploy:
+
+```typescript
+import { applyBotProfile } from "tsgram/client"
+
+const changed = await applyBotProfile(client, {
+  short_description: "Books a table in two taps",
+  description: "Send /start and pick a time.",
+  commands: [{ command: "start", description: "Open the menu" }]
+})
+// ["description", "short_description", "commands"] the first time, [] after that
+```
+
+Each value is read first and written only when it differs: Telegram rate-limits these setters, and a deploy that changes nothing changes nothing. Fields left out are not touched. `photo` is uploaded only while the bot has none, since photos cannot be compared; `language_code` applies the texts and commands to one language.
+
 ## Errors
 
 Every failure is described by a `ClientErrorReason` — a tagged union. `execute` and `getFile` throw it wrapped in a `TgBotClientError`:

@@ -54,6 +54,8 @@ export type {
   BotRunConfig,
   BotWebhookConfig,
   HandlerFn,
+  PrefixHandlerFn,
+  MessageWith,
   HandlerRegistration,
   MessageHelpers,
   CallbackQueryHelpers,

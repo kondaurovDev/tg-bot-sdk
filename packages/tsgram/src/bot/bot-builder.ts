@@ -40,12 +40,30 @@ export type HandlerFn<U> = (input: HandlerInput<U>) => HandlerOutput
 // Helper interfaces — injected into onXxx callbacks
 // ---------------------------------------------------------------------------
 
+/** A message known to carry the field: inside the handler it is not optional. */
+export type MessageWith<K extends keyof Message> = Message & {
+  [P in K]-?: NonNullable<Message[P]>
+}
+
+/** A handler's input with what followed the prefix its guard matched on. */
+export type PrefixHandlerFn<U> = (
+  input: HandlerInput<U> & { readonly rest: string }
+) => HandlerOutput
+
 export interface MessageHelpers {
   command: (cmd: string, handler: HandlerFn<Message>) => GuardedHandler<Message>
-  text: (handler: HandlerFn<Message>) => GuardedHandler<Message>
-  photo: (handler: HandlerFn<Message>) => GuardedHandler<Message>
-  document: (handler: HandlerFn<Message>) => GuardedHandler<Message>
-  sticker: (handler: HandlerFn<Message>) => GuardedHandler<Message>
+  /**
+   * A message that carries the field, any field of `Message`:
+   * `has("successful_payment", ({ payload }) => payload.successful_payment.total_amount)`.
+   */
+  has: <K extends keyof Message>(
+    field: K,
+    handler: HandlerFn<MessageWith<K>>
+  ) => GuardedHandler<Message>
+  text: (handler: HandlerFn<MessageWith<"text">>) => GuardedHandler<Message>
+  photo: (handler: HandlerFn<MessageWith<"photo">>) => GuardedHandler<Message>
+  document: (handler: HandlerFn<MessageWith<"document">>) => GuardedHandler<Message>
+  sticker: (handler: HandlerFn<MessageWith<"sticker">>) => GuardedHandler<Message>
   fallback: (handler: HandlerFn<Message>) => GuardedHandler<Message>
 }
 
@@ -54,6 +72,11 @@ export interface CallbackQueryHelpers {
     pattern: string | RegExp,
     handler: HandlerFn<CallbackQuery>
   ) => GuardedHandler<CallbackQuery>
+  /**
+   * `data` that starts with the prefix; the handler gets what follows it:
+   * `prefix("buy:", ({ rest }) => …)` takes `"42"` out of `"buy:42"`.
+   */
+  prefix: (prefix: string, handler: PrefixHandlerFn<CallbackQuery>) => GuardedHandler<CallbackQuery>
   fallback: (handler: HandlerFn<CallbackQuery>) => GuardedHandler<CallbackQuery>
 }
 
@@ -65,6 +88,8 @@ export interface InlineQueryHelpers {
 /** Helpers for `onWidgetQuery` / `onSharedWidgetQuery`: match on the request's `data`. */
 export interface WidgetQueryHelpers<U extends WidgetQuery | SharedWidgetQuery> {
   data: (pattern: string | RegExp, handler: HandlerFn<U>) => GuardedHandler<U>
+  /** `data` that starts with the prefix; the handler gets what follows it as `rest`. */
+  prefix: (prefix: string, handler: PrefixHandlerFn<U>) => GuardedHandler<U>
   fallback: (handler: HandlerFn<U>) => GuardedHandler<U>
 }
 
@@ -153,8 +178,34 @@ export interface Bot {
 // Helper factories
 // ---------------------------------------------------------------------------
 
+const carries = <K extends keyof Message>(message: Message, field: K): message is MessageWith<K> =>
+  message[field] !== undefined && message[field] !== null
+
+/**
+ * A guard on a field of the message whose handler sees the field as present.
+ * `present` is the test; the narrowing itself is `carries`.
+ */
+const fieldGuard = <K extends keyof Message>(
+  field: K,
+  handler: HandlerFn<MessageWith<K>>,
+  present: (message: Message) => boolean = (message) => carries(message, field)
+): GuardedHandler<Message> => ({
+  match: ({ payload }) => present(payload),
+  handle: ({ payload, ctx }) => (carries(payload, field) ? handler({ payload, ctx }) : ctx.ignore)
+})
+
+/** A guard on `data` starting with the prefix, handing the rest to the handler. */
+const prefixGuard = <U extends { data?: string }>(
+  prefix: string,
+  handler: PrefixHandlerFn<U>
+): GuardedHandler<U> => ({
+  match: ({ payload }) => payload.data?.startsWith(prefix) === true,
+  handle: (input) => handler({ ...input, rest: (input.payload.data ?? "").slice(prefix.length) })
+})
+
 function makeMessageHelpers(): MessageHelpers {
   return {
+    has: (field, handler) => fieldGuard(field, handler),
     command: (cmd, handler) => {
       // Accept "start" and "/START" alike; ctx.command is always "/lowercase".
       const expected = (cmd.startsWith("/") ? cmd : `/${cmd}`).toLowerCase()
@@ -163,22 +214,11 @@ function makeMessageHelpers(): MessageHelpers {
         handle: handler
       }
     },
-    text: (handler) => ({
-      match: ({ payload }) => !!payload.text,
-      handle: handler
-    }),
-    photo: (handler) => ({
-      match: ({ payload }) => !!payload.photo,
-      handle: handler
-    }),
-    document: (handler) => ({
-      match: ({ payload }) => !!payload.document,
-      handle: handler
-    }),
-    sticker: (handler) => ({
-      match: ({ payload }) => !!payload.sticker,
-      handle: handler
-    }),
+    // An empty text is no text, as before
+    text: (handler) => fieldGuard("text", handler, ({ text }) => !!text),
+    photo: (handler) => fieldGuard("photo", handler),
+    document: (handler) => fieldGuard("document", handler),
+    sticker: (handler) => fieldGuard("sticker", handler),
     fallback: (handler) => ({ handle: handler })
   }
 }
@@ -190,6 +230,7 @@ function makeCallbackQueryHelpers(): CallbackQueryHelpers {
         typeof pattern === "string" ? payload.data === pattern : pattern.test(payload.data ?? ""),
       handle: handler
     }),
+    prefix: prefixGuard,
     fallback: (handler) => ({ handle: handler })
   }
 }
@@ -214,6 +255,7 @@ function makeWidgetQueryHelpers<
         typeof pattern === "string" ? payload.data === pattern : pattern.test(payload.data),
       handle: handler
     }),
+    prefix: prefixGuard,
     fallback: (handler) => ({ handle: handler })
   }
 }

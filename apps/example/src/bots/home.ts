@@ -9,7 +9,7 @@ import { BotResponse, createBot } from "tsgram"
 import type { BotContext } from "tsgram"
 import type { InlineQueryResultArticle, InputRichBlock, Message, Update } from "tsgram/api"
 
-import { escapeHtml } from "./html"
+import { escapeHtml } from "tsgram/client"
 import { demos, DEFAULT_DEMO } from "./registry"
 
 export interface ModeStore {
@@ -375,9 +375,8 @@ export const makeHomeBot = (store: ModeStore) => {
         // Tap on the persistent "🔀 <demo> · switch demo" button
         text(({ payload, ctx }) => showDemoMenu(payload.chat.id, ctx))
       ])
-      .onCallbackQuery(({ data }) => [
-        data(new RegExp(`^${HOME_CALLBACK_PREFIX}`), async ({ payload, ctx }) => {
-          const id = payload.data!.slice(HOME_CALLBACK_PREFIX.length)
+      .onCallbackQuery(({ prefix }) => [
+        prefix(HOME_CALLBACK_PREFIX, async ({ rest: id, payload, ctx }) => {
           const chatId = payload.message?.chat.id
           if (!demos[id] || chatId === undefined) {
             return ctx.answerCallbackQuery({ text: "Unknown demo", show_alert: true })

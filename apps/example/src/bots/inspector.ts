@@ -1,6 +1,6 @@
 import { createBot } from "tsgram"
 
-import { escapeHtml } from "./html"
+import { escapeHtml } from "tsgram/client"
 
 export const description =
   "Replies with the raw JSON of whatever you send: ids, file ids, entities, forward origins"

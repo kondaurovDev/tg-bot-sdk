@@ -9,7 +9,8 @@
  * and a new upload on every deploy would pile up photos. To replace it,
  * remove the current one in @BotFather and deploy again.
  */
-import type { TgBotClient } from "tsgram/client"
+import { applyBotProfile as applyProfile } from "tsgram/client"
+import type { BotProfileField, TgBotClient } from "tsgram/client"
 import type { BotCommand } from "tsgram/api"
 
 import { GITHUB_URL, HOME_COMMAND_LIST } from "./bots/home"
@@ -30,57 +31,17 @@ export const BOT_PROFILE = {
   commands: HOME_COMMAND_LIST satisfies BotCommand[]
 }
 
-const sameCommands = (a: readonly BotCommand[], b: readonly BotCommand[]) =>
-  a.length === b.length &&
-  a.every((c, i) => c.command === b[i]?.command && c.description === b[i]?.description)
-
 /**
- * Bring the bot's profile in line with {@link BOT_PROFILE}. Each value is read
- * first and written only when it differs — Telegram rate-limits these setters,
- * and a deploy that changes nothing should change nothing. Returns what was
- * updated.
+ * Bring the bot's profile in line with {@link BOT_PROFILE}. The SDK reads each
+ * value first and writes it only when it differs — Telegram rate-limits these
+ * setters, and a deploy that changes nothing should change nothing. Returns
+ * what was updated.
  */
-export const applyBotProfile = async (
+export const applyBotProfile = (
   client: TgBotClient,
   options: { photo?: Uint8Array<ArrayBuffer> } = {}
-): Promise<string[]> => {
-  const updated: string[] = []
-
-  const { description } = await client.execute("get_my_description", {})
-  if (description !== BOT_PROFILE.description) {
-    await client.execute("set_my_description", { description: BOT_PROFILE.description })
-    updated.push("description")
-  }
-
-  const { short_description } = await client.execute("get_my_short_description", {})
-  if (short_description !== BOT_PROFILE.short_description) {
-    await client.execute("set_my_short_description", {
-      short_description: BOT_PROFILE.short_description
-    })
-    updated.push("short description")
-  }
-
-  const commands = await client.execute("get_my_commands", {})
-  if (!sameCommands(commands, BOT_PROFILE.commands)) {
-    await client.execute("set_my_commands", { commands: BOT_PROFILE.commands })
-    updated.push("commands")
-  }
-
-  if (options.photo) {
-    const me = await client.execute("get_me", {})
-    const { total_count } = await client.execute("get_user_profile_photos", {
-      user_id: me.id,
-      limit: 1
-    })
-    if (total_count === 0) {
-      // A file nested in the call's object: the client uploads it as its own
-      // part and sends `attach://…` in its place
-      await client.execute("set_my_profile_photo", {
-        photo: { type: "static", photo: { file_content: options.photo, file_name: "avatar.jpg" } }
-      })
-      updated.push("photo")
-    }
-  }
-
-  return updated
-}
+): Promise<BotProfileField[]> =>
+  applyProfile(client, {
+    ...BOT_PROFILE,
+    ...(options.photo ? { photo: { file_content: options.photo, file_name: "avatar.jpg" } } : {})
+  })

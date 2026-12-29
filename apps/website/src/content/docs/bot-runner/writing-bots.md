@@ -63,14 +63,26 @@ Commands match regardless of case and of the `@bot_name` suffix Telegram adds in
 
 The `onMessage` callback provides helper functions for common patterns:
 
-| Helper                  | Matches                           |
-| ----------------------- | --------------------------------- |
-| `command(cmd, handler)` | Specific command (e.g., `/start`) |
-| `text(handler)`         | Any text message                  |
-| `photo(handler)`        | Photo message                     |
-| `document(handler)`     | Document message                  |
-| `sticker(handler)`      | Sticker message                   |
-| `fallback(handler)`     | Always matches (catch-all)        |
+| Helper                  | Matches                                   |
+| ----------------------- | ----------------------------------------- |
+| `command(cmd, handler)` | Specific command (e.g., `/start`)         |
+| `text(handler)`         | Any text message                          |
+| `photo(handler)`        | Photo message                             |
+| `document(handler)`     | Document message                          |
+| `sticker(handler)`      | Sticker message                           |
+| `has(field, handler)`   | A message carrying any field of `Message` |
+| `fallback(handler)`     | Always matches (catch-all)                |
+
+A helper that matches on a field hands the handler a message where that field is present, so the code reads it without a check. `has` does this for every field of `Message`, a successful payment for one:
+
+```typescript
+createBot().onMessage(({ has, photo }) => [
+  has("successful_payment", ({ payload, ctx }) =>
+    ctx.reply(`Paid: ${payload.successful_payment.total_amount}`)
+  ),
+  photo(({ payload, ctx }) => ctx.reply(`${payload.photo.length} sizes`))
+])
+```
 
 You can also mix helpers with raw handler objects for custom match logic:
 
@@ -176,10 +188,10 @@ createBot()
   .onMessage(({ command }) => [
     command("/start", ({ ctx }) => ctx.reply("Main menu", { reply_markup: menu }))
   ])
-  .onCallbackQuery(({ data, fallback }) => [
-    // Redraw the same message with the next screen
-    data(/^screen:/, ({ payload, ctx }) =>
-      ctx.editMessageText(`Screen: ${payload.data!.slice(7)}`, {
+  .onCallbackQuery(({ prefix, data, fallback }) => [
+    // Redraw the same message with the next screen; `rest` is what follows the prefix
+    prefix("screen:", ({ rest, ctx }) =>
+      ctx.editMessageText(`Screen: ${rest}`, {
         reply_markup: { inline_keyboard: [[{ text: "⬅️ Back", callback_data: "screen:root" }]] }
       })
     ),
@@ -191,6 +203,8 @@ createBot()
     fallback(({ ctx }) => ctx.answerCallbackQuery())
   ])
 ```
+
+`data(pattern, handler)` matches the whole `callback_data`, by a string or a RegExp. `prefix(start, handler)` matches its beginning and gives the handler the remainder as `rest`, which is where a button usually carries an id: `"buy:42"` under `prefix("buy:", …)` is `rest === "42"`. Widget requests have the same two helpers.
 
 :::tip[Prefer screens for menus]
 For a menu-style bot you usually don't need to write callback handlers at all — describe the screens as data with [`defineScreens`](/bot-runner/screens/) and let the SDK render, edit in place and handle Back.
